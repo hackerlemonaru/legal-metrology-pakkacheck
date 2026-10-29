@@ -1,0 +1,9 @@
+Evidence,Result,Scope / caution
+Flutter test suite,37/37 pass,Documented internal prototype run
+VPS acceptance battery,23/23 pass,"APIs, RBAC, scans; historical test stack"
+Cloudflare edge acceptance,15/15 pass,Edge-to-backend internal run
+Front-pack PDP benchmark,72/97 detected (74%),Pre-retrain Indian front images; weakness to improve
+₹10 close-up set,183/183 detected,"Controlled close-ups, not in-scene field recall"
+Other denomination negatives,1/112 false accept,Controlled ₹1/₹2/₹5 set
+Bottle-cap negatives,0/10 false accepts,Small internal set
+Documented E2E audit,AUD-2026-415044,"16 pass/0 fail, 2 photos; persistence caveat"

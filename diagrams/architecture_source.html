@@ -1,0 +1,113 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Inter',system-ui,sans-serif;}
+body{width:2200px;height:1460px;background:
+ radial-gradient(1400px 900px at 18% 8%, #16305f 0%, transparent 55%),
+ radial-gradient(1200px 800px at 85% 90%, #132a52 0%, transparent 50%),
+ linear-gradient(160deg,#0A1E3F 0%,#081831 60%,#060F22 100%);
+ color:#fff;overflow:hidden;position:relative;}
+.grid-bg{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(1200px 900px at 50% 40%,#000 30%,transparent 90%);}
+header{position:relative;padding:54px 90px 10px;display:flex;align-items:center;justify-content:space-between;}
+.ht .k{letter-spacing:.3em;color:#FBBF24;font-weight:800;font-size:22px;}
+.ht h1{font-size:54px;font-weight:900;margin-top:10px;letter-spacing:-.01em;}
+.ht p{color:#9FB2D4;font-size:24px;margin-top:8px;font-weight:500;}
+.chips{display:flex;gap:14px;}
+.chip{background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.45);color:#FBBF24;font-weight:700;font-size:19px;padding:10px 20px;border-radius:999px;}
+.lanes{position:relative;z-index:2;display:grid;grid-template-columns:1fr 0.92fr 1fr;gap:70px;padding:28px 90px 0;}
+.lane{position:relative;border-radius:30px;padding:30px 26px 26px;background:linear-gradient(165deg,rgba(255,255,255,.085),rgba(255,255,255,.028));border:1px solid rgba(255,255,255,.16);box-shadow:0 40px 90px -40px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.12);backdrop-filter:blur(6px);}
+.lane h2{display:flex;align-items:center;gap:14px;font-size:27px;font-weight:900;letter-spacing:.02em;}
+.lane h2 .dot{width:15px;height:15px;border-radius:50%;}
+.lane .tag{font-size:17px;color:#9FB2D4;font-weight:600;margin:6px 0 20px 30px;letter-spacing:.06em;}
+.l1 h2 .dot{background:#34D399;box-shadow:0 0 18px #34D399;}
+.l2 h2 .dot{background:#FBBF24;box-shadow:0 0 18px #FBBF24;}
+.l3 h2 .dot{background:#60A5FA;box-shadow:0 0 18px #60A5FA;}
+.node{position:relative;background:linear-gradient(160deg,rgba(13,34,70,.92),rgba(10,26,54,.92));border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:16px 18px 14px 18px;margin-bottom:14px;box-shadow:0 14px 30px -18px rgba(0,0,0,.9);}
+.node .nt{display:flex;align-items:center;gap:12px;font-weight:800;font-size:21.5px;}
+.node .nt .ic{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:21px;flex:none;}
+.node .nd{font-size:16.5px;color:#A9BCDD;margin-top:6px;line-height:1.45;font-weight:500;}
+.g{background:linear-gradient(135deg,#065F46,#10B981);} .y{background:linear-gradient(135deg,#92400E,#F59E0B);} .b{background:linear-gradient(135deg,#1E40AF,#3B82F6);} .p{background:linear-gradient(135deg,#6D28D9,#A78BFA);} .r{background:linear-gradient(135deg,#9F1239,#FB7185);}
+.darr{display:flex;justify-content:center;margin:-6px 0 8px;}
+.metric{display:inline-block;background:rgba(52,211,153,.14);color:#6EE7B7;border:1px solid rgba(52,211,153,.4);border-radius:8px;font-size:14.5px;font-weight:700;padding:3px 10px;margin-top:8px;margin-right:8px;}
+.m2{background:rgba(251,191,36,.12);color:#FCD34D;border-color:rgba(251,191,36,.4);}
+.m3{background:rgba(96,165,250,.13);color:#93C5FD;border-color:rgba(96,165,250,.4);}
+.offline{position:absolute;left:-16px;top:120px;transform:rotate(-90deg) translateX(-100%);transform-origin:left top;background:linear-gradient(90deg,#065F46,#10B981);color:#fff;font-weight:900;letter-spacing:.25em;font-size:16px;padding:9px 26px;border-radius:0 0 14px 14px;box-shadow:0 10px 30px -10px #10B981;}
+.flows{position:absolute;inset:0;pointer-events:none;z-index:6;}
+footer{position:absolute;left:90px;right:90px;bottom:42px;display:flex;align-items:center;justify-content:space-between;gap:40px;}
+.guarantee{flex:1.5;background:linear-gradient(90deg,rgba(16,185,129,.16),rgba(16,185,129,.05));border:1px solid rgba(16,185,129,.45);border-radius:20px;padding:20px 30px;font-size:21px;font-weight:700;color:#D1FAE5;display:flex;gap:16px;align-items:center;}
+.legend{display:flex;gap:26px;font-size:18px;color:#9FB2D4;font-weight:600;align-items:center;}
+.lg{display:flex;align-items:center;gap:10px;}
+.sw{width:34px;height:8px;border-radius:4px;}
+</style></head><body>
+<div class="grid-bg"></div>
+<header>
+ <div class="ht">
+  <div class="k">SYSTEM ARCHITECTURE · C4 CONTAINER VIEW</div>
+  <h1>⚖️ Legal Metrology Packaging Auditor</h1>
+  <p>Offline-first statutory enforcement — from field capture to tamper-proof control room</p>
+ </div>
+ <div class="chips"><div class="chip">LM(PC) Rules 2011</div><div class="chip">Rules 6 · 7 · 9 · 18(2)</div><div class="chip">Law Config v7</div></div>
+</header>
+
+<svg class="flows" width="2200" height="1460">
+ <defs>
+  <linearGradient id="ge" x1="0" y1="0" x2="1" y2="0">
+   <stop offset="0" stop-color="#34D399"/><stop offset="1" stop-color="#FBBF24"/></linearGradient>
+  <linearGradient id="eb" x1="0" y1="0" x2="1" y2="0">
+   <stop offset="0" stop-color="#FBBF24"/><stop offset="1" stop-color="#60A5FA"/></linearGradient>
+  <filter id="glow"><feGaussianBlur stdDeviation="4.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <marker id="ah1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#FBBF24"/></marker>
+  <marker id="ah2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#60A5FA"/></marker>
+  <marker id="ah3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#A78BFA"/></marker>
+ </defs>
+ <!-- field -> edge (in-gap) -->
+ <path d="M 737 559 L 797 561" stroke="#34D399" stroke-width="7" fill="none" filter="url(#glow)" marker-end="url(#ah1)" stroke-dasharray="12 9"/>
+ <path d="M 737 759 L 797 761" stroke="#34D399" stroke-width="7" fill="none" filter="url(#glow)" marker-end="url(#ah1)" stroke-dasharray="12 9"/>
+ <!-- edge -> control (in-gap) -->
+ <path d="M 1399 559 L 1459 561" stroke="#FBBF24" stroke-width="7" fill="none" filter="url(#glow)" marker-end="url(#ah2)"/>
+ <path d="M 1399 759 L 1459 761" stroke="#FBBF24" stroke-width="7" fill="none" filter="url(#glow)" marker-end="url(#ah2)"/>
+ <!-- return loop under all lanes -->
+ <path d="M 1770 1122 C 1770 1210 1700 1228 1500 1228 L 700 1228 C 500 1228 420 1210 420 1140" stroke="#A78BFA" stroke-width="5" fill="none" filter="url(#glow)" marker-end="url(#ah3)" stroke-dasharray="4 10"/>
+ <text x="1100" y="1262" fill="#C4B5FD" font-size="19" font-weight="700" text-anchor="middle">law config v7 pull · task dispatch · verdict feedback — closing the enforcement loop</text>
+</svg>
+
+<div class="lanes">
+ <div class="lane l1">
+  <div class="offline">100% OFFLINE CAPABLE</div>
+  <h2><span class="dot"></span> FIELD DEVICE</h2>
+  <div class="tag">Android · Flutter · zero-connectivity inspection</div>
+  <div class="node"><div class="nt"><div class="ic g">📷</div>Multi-face Capture</div><div class="nd">Front · back · side · top — guided flow so no declaration face is missed</div></div>
+  <div class="node"><div class="nt"><div class="ic g">🤖</div>On-device AI Pipeline</div><div class="nd">YOLOv8 TFLite detector + ML Kit OCR (Latin + Devanagari) + EAN-13/GTIN<br><span class="metric">mAP@50 0.801</span><span class="metric">~330 ms/scan</span></div></div>
+  <div class="node"><div class="nt"><div class="ic y">🪙</div>₹10 Coin Calibration</div><div class="nd">RBI bimetallic Ø 27.00 mm → pixels become millimetres<br><span class="metric">183/183 locks</span><span class="metric">0.1397 mm/px</span></div></div>
+  <div class="node"><div class="nt"><div class="ic b">⚖️</div>Statutory Rule Engine</div><div class="nd">16 sections · observed vs required per check · ±0.30 mm guard band routes borderline calls to officer review</div></div>
+  <div class="node" style="margin-bottom:0;"><div class="nt"><div class="ic p">🔒</div>Evidence Sealing + Offline Queue</div><div class="nd">SHA-256 photo hashes · GPS lock · encrypted retry-safe queue</div></div>
+ </div>
+
+ <div class="lane l2">
+  <h2><span class="dot"></span> TRUSTED EDGE</h2>
+  <div class="tag">Cloudflare Worker · global · zero cold-start</div>
+  <div class="node"><div class="nt"><div class="ic y">🛡️</div>Auth & RBAC</div><div class="nd">PBKDF2-SHA256 (100k iter) · Controller / Inspector roles · rate limiting</div></div>
+  <div class="node"><div class="nt"><div class="ic y">🔁</div>REST Sync API</div><div class="nd">Idempotent audit upserts · tasks · notifications · image/listing audits</div></div>
+  <div class="node"><div class="nt"><div class="ic y">⚡</div>Realtime Channel</div><div class="nd">WebSocket control-room feed — live status, pings, refresh signals</div></div>
+  <div class="node"><div class="nt"><div class="ic p">🧠</div>Heavy-inference Fallback</div><div class="nd">Optional ONNX on HF Space — assists, never gates, a scan<br><span class="m2 metric">fallback only</span></div></div>
+  <div class="node" style="margin-bottom:0;"><div class="nt"><div class="ic g">🩺</div>Health, Cron & CORS</div><div class="nd">/health probes · 6-hourly keepalive to AI space · locked-down origins</div></div>
+ </div>
+
+ <div class="lane l3">
+  <h2><span class="dot"></span> DATA & CONTROL ROOM</h2>
+  <div class="tag">Workers KV · realtime dashboard · supervision</div>
+  <div class="node"><div class="nt"><div class="ic b">🗄️</div>Workers KV Store</div><div class="nd">Audits · users · tasks · notifications · law config — versioned (v7)</div></div>
+  <div class="node"><div class="nt"><div class="ic b">📊</div>Statewide KPIs & Triage</div><div class="nd">Compliance rate · Section-36 compounding exposure · live audit feed</div></div>
+  <div class="node"><div class="nt"><div class="ic b">📜</div>Full-screen Audit Dossier</div><div class="nd">16 check tiles · rule citations · cryptographic evidence chain · mini-map</div></div>
+  <div class="node"><div class="nt"><div class="ic g">🗺️</div>GPS Compliance Heatmap</div><div class="nd">Pin-level verdicts across the state · repeat-offender intelligence</div></div>
+  <div class="node" style="margin-bottom:0;"><div class="nt"><div class="ic r">🛒</div>Rule 18(2) E-com Console</div><div class="nd">Listing price vs printed MRP → instant breach flag → urgent field task</div></div>
+ </div>
+</div>
+
+<footer>
+ <div class="guarantee"><span style="font-size:34px;">🛰️</span> OFFLINE GUARANTEE — a complete 16-section inspection finishes with zero network. Connectivity adds sync, supervision and realtime — it never decides whether a scan can complete.</div>
+ <div class="legend">
+   <div class="lg"><div class="sw" style="background:linear-gradient(90deg,#34D399,#FBBF24);"></div>evidence flow</div>
+   <div class="lg"><div class="sw" style="background:linear-gradient(90deg,#FBBF24,#60A5FA);"></div>persistence</div>
+   <div class="lg"><div class="sw" style="background:#A78BFA;"></div>config / dispatch</div>
+ </div>
+</footer>
+</body></html>

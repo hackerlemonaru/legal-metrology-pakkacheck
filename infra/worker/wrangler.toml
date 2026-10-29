@@ -1,0 +1,14 @@
+name = "legalmetrology-control-room"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[[kv_namespaces]]
+binding = "DB"
+id = "ff0e36ea224a4bd788caf9cd9d10b99e"
+
+[triggers]
+crons = ["0 */6 * * *"]
