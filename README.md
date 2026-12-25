@@ -22,15 +22,22 @@ Commodities) Rules 2011** automatically, and seals the result with
 
 ---
 
-## 🎬 Demo video (75 seconds)
+## 🎬 Demo video (66 seconds)
 
 [![Play the PakkaCheck demo video](docs/assets/video-poster.png)](docs/demo/pakkacheck-demo.mp4)
 
-▶ **[Play the demo video (1080p, 11 MB)](docs/demo/pakkacheck-demo.mp4)**
+▶ **[Play the demo video (1080p, 15 MB)](docs/demo/pakkacheck-demo.mp4)**
 
-Real app screens, real CV output, real dashboard. Narrated and scored.
+Real app screens, real dashboard, and a real Tata Salt pack with a real ₹10 coin.
+Narrated, with a score and sound design: whoosh transitions, clicks on each
+field, and chimes on every confirmation.
 How it was made, the full script, and how to record a new version:
 [`docs/DEMO_VIDEO_GUIDE.md`](docs/DEMO_VIDEO_GUIDE.md).
+
+> Photo credits: Tata Salt 1 kg pack photo from OpenFoodFacts (product
+> `8904043901015`, CC BY-SA); ₹10 coin photo by Numislogist, Wikimedia Commons
+> (CC BY-SA 4.0). See [`docs/assets/real-packet-coin.jpg`](docs/assets/real-packet-coin.jpg)
+> and [`docs/assets/real-10-rupee-coin.png`](docs/assets/real-10-rupee-coin.png).
 
 ---
 
@@ -137,7 +144,8 @@ The full C4 diagram source is in [`diagrams/`](diagrams).
 2. Two jobs start in parallel on GitHub's Intel macOS runners
    (`macos-15-intel` and `macos-26-intel`). This is needed because GitHub's
    arm64 macOS pool is often full since November 2026.
-3. Wait for the macOS runner to finish. Download the artifact
+3. Wait for the macOS runner to finish. Both runners have built the IPA
+   successfully (33 MB each). Download the artifact
    **`PakkaCheck-unsigned-ipa-macos-15-intel`** or
    **`PakkaCheck-unsigned-ipa-macos-26-intel`** — both hold the same file.
    If both jobs end with *"not acquired by Runner"*, run the workflow again.
@@ -158,8 +166,8 @@ website/                      ← Dashboard v2 (single file), theme previews, sc
 infra/worker/                 ← Live Cloudflare Worker source (API + classic dashboard + KV + cron)
 cv/                           ← CV test scripts, test images, real test results, TFLite model
 docs/
-  assets/                     ← Branding: banner, pipeline, architecture, dashboard and app screens
-  demo/                       ← Demo video (MP4, 75 s, 1080p)
+  assets/                     ← Branding: banner, real pack + coin photos, pipeline, architecture, dashboard and app screens
+  demo/                       ← Demo video (MP4, 66 s, 1080p, sound design)
   DEMO_VIDEO_GUIDE.md         ← Video script, timings and how to record a new version
   reports/                    ← SEVA session and research reports (personal data redacted)
   database/                   ← Supabase schema (optional legacy database)
@@ -220,7 +228,7 @@ passwords before any real deployment.
 |---|---|
 | Control-room dashboard (live) | <https://legalmetrology-control-room.renu8059r.workers.dev> |
 | Android APK (v1.0.0 release asset) | [Releases](https://github.com/hackerlemonaru/legal-metrology-pakkacheck/releases) · [Hugging Face mirror](https://huggingface.co/datasets/crazylemonade/packaging-auditor-apk/resolve/main/app-release.apk) |
-| Demo video (75 s, 1080p) | [`docs/demo/pakkacheck-demo.mp4`](docs/demo/pakkacheck-demo.mp4) |
+| Demo video (66 s, 1080p) | [`docs/demo/pakkacheck-demo.mp4`](docs/demo/pakkacheck-demo.mp4) |
 | AI inference Space (fallback path) | <https://crazylemonade-legal-mythology.hf.space> |
 | Architecture diagram | [`diagrams/CONCEPTUAL_ARCHITECTURE.png`](diagrams/CONCEPTUAL_ARCHITECTURE.png) |
 

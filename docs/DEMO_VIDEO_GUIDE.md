@@ -1,59 +1,81 @@
 # How the PakkaCheck demo video was made
 
 The demo video is at [`docs/demo/pakkacheck-demo.mp4`](demo/pakkacheck-demo.mp4).
-It is 75 seconds, 1920×1080, 11 MB, with an AI voiceover and a music bed.
-The poster frame is [`docs/assets/video-poster.png`](assets/video-poster.png).
+It is 66 seconds, 1920×1080, 15 MB, with an AI voiceover, a music bed and
+sound effects. The poster frame is [`docs/assets/video-poster.png`](assets/video-poster.png).
 
 ## What is in the video
 
 | Time | Scene | Visual source |
 |---|---|---|
-| 0:00 – 0:10 | Title and the problem | Text on dark background |
-| 0:10 – 0:28 | One coin, one ruler: `scale = 27.00 / coin_px` | Real CV output photo (`cv/test_results/real_inference_annotated.jpg`) |
-| 0:28 – 0:32 | App step 1: capture the back of the packet + coin | Real screen from the Android build |
-| 0:32 – 0:36 | App step 2: coin verified, barcode decoded | Real screen: 0.1420 mm/px, barcode 8904210456789 |
-| 0:36 – 0:47 | App step 3: OCR and officer review | Real screen: MRP, net quantity, manufacturer |
-| 0:47 – 0:54 | Rules applied automatically, ±0.30 mm guard band | Text cards |
-| 0:54 – 1:02 | Control-room dashboard, dark and light | Real dashboard v2 screenshots |
-| 1:02 – 1:06 | Three-zone architecture | `docs/assets/architecture.png` |
-| 1:06 – 1:15 | Closing card and repository link | Text on dark background |
+| 0:00 – 0:08 | The promise and the problem: "The rules are clear. But proof is hard to keep." | Text + real Tata Salt pack photo with a real ₹10 coin |
+| 0:08 – 0:12 | Brand reveal: PakkaCheck · One photo. One coin. | Text on dark grid |
+| 0:12 – 0:22 | One coin, one ruler: coin measured at 27.00 mm, `scale = 27.00 / coin_px` | Real ₹10 coin cutout + real coin detection photo |
+| 0:22 – 0:25 | Step 01: capture the back of the packet + coin | Real screen from the Android build + real photo thumbnail |
+| 0:25 – 0:29 | Step 02: coin verified, barcode decoded | Real screen: 0.142 mm/px, GTIN 8904210456789 |
+| 0:29 – 0:38 | Step 03: on-device OCR and officer review | Real screen: MRP, net quantity, manufacturer, date |
+| 0:38 – 0:43 | Legal Metrology rules + ±0.30 mm guard band | Text cards + band graphic |
+| 0:43 – 0:51 | Control-room dashboard, dark → light | Real dashboard v2 screenshots in a browser frame |
+| 0:51 – 0:55 | Architecture: One Worker. One KV store. Zero servers to buy. | `docs/assets/architecture.png` |
+| 0:55 – 1:06 | Closing: One photo. One coin. A court-ready inspection. PakkaCheck | Text + real Tata Salt pack photo with a real ₹10 coin |
 
 Every app screen and dashboard screen in the video is real. No mock UI is used.
+The pack and the coin in the video are real product photos (see Credits below).
+
+## Credits for the real photos
+
+- **Tata Salt 1 kg pack**: photo from OpenFoodFacts, product barcode
+  `8904043901015` (CC BY-SA).
+- **₹10 coin (2019, reverse)**: photo by Numislogist, Wikimedia Commons,
+  `File:Indian 10 rupee coin (2019).jpg` (CC BY-SA 4.0).
+- The coin was cut out from its white background and placed on the pack photo
+  with a soft contact shadow, using a Python (Pillow) script. The same two
+  photos are used in the README banner, poster and video.
 
 ## How it was built
 
 1. **Real screens**: captured from the Android app on the BlueStacks emulator
    with `adb exec-out screencap -p` and from the local dashboard (Worker on
    `127.0.0.1:8788`) with headless Chrome.
-2. **Voiceover**: one AI voice reads the script below (73.7 s, clear British
-   female voice). Each scene starts when its words are spoken.
-3. **Music**: a calm technology ambient track, mixed 20 dB under the voice,
-   with a 3 s fade out.
-4. **Editing**: all scenes, text, timings and transitions are in one video
+2. **Real photos**: the coin and the pack photo were composed into one image
+   (`docs/assets/real-packet-coin.jpg`) and the coin was also made into a
+   round cutout (`docs/assets/real-10-rupee-coin.png`).
+3. **Voiceover**: one AI voice (clear, energetic male) reads the script below.
+   Each scene starts when its words are spoken.
+4. **Music**: a technology score, mixed 20 dB under the voice, with a 2.5 s
+   fade out at the end of the video.
+5. **Sound effects**: soft whoosh on scene changes, deep impact on the brand
+   reveal, coin, guard band and closing, a bright chime on confirmations, and a
+   short click on chips and field rows.
+6. **Type**: Sora (headlines), Inter (body), JetBrains Mono (labels and code).
+7. **Motion**: word-by-word and letter-by-letter text reveals, sliding cards,
+   a scan line over the photo, pulsing rings around the coin, a growing
+   27.00 mm dimension line, a marching dashed detection ring, and staggered
+   field rows.
+8. **Editing**: all scenes, text, timings, effects and sound are in one video
    project. Export is H.264 + AAC MP4.
-5. **Poster**: frame at 0:03 extracted with `ffmpeg`.
+9. **Poster**: frame at 0:03 extracted with `ffmpeg`.
 
 ## The voiceover script
 
-> Every day, field officers check packaged goods to protect consumers. The rules
-> are clear. The declarations are small. And proof is hard to keep.
+> Every day, field officers check packaged goods to protect consumers. The
+> rules are clear. But proof is hard to keep.
 >
-> PakkaCheck changes that with one simple idea: use a ten rupee coin as a ruler.
-> The coin is exactly twenty seven millimetres wide. In one photo, the app finds
-> the coin, measures it in pixels, and turns every measurement into millimetres.
+> Meet PakkaCheck. One photo. One coin. A ten rupee coin is exactly twenty seven
+> millimetres across. In one photo, the app finds the coin, measures it, and
+> turns pixels into millimetres.
 >
-> The officer photographs the back of the packet with the coin. The app verifies
-> the coin, decodes the barcode, and checks the product. Then the front of the
-> packet. On-device OCR reads the MRP, net quantity, manufacturer and date. The
-> officer confirms each value.
+> Next, photograph the back of the packet with the coin. The app verifies the
+> coin, decodes the barcode, and checks the product. Then the front. On-device
+> OCR reads the MRP, net quantity, manufacturer, and date. The officer confirms
+> each value.
 >
-> PakkaCheck applies the Legal Metrology Rules with a zero point three
-> millimetre guard band. Every audit is sealed with SHA-256, GPS and a timestamp,
-> and synced to a control room dashboard. One Worker, one key value store. No
+> PakkaCheck applies the Legal Metrology Rules with a point three millimetre
+> guard band. Every audit is sealed with SHA two fifty six, GPS, and timestamp,
+> and synced to the control room dashboard. One Worker. One key value store. No
 > servers to buy.
 >
-> One photo. One coin. A court ready inspection. This is PakkaCheck, by Team
-> Outliers.
+> One photo. One coin. A court ready inspection. PakkaCheck, by Team Outliers.
 
 ## Make a new version with your own tools
 
@@ -68,8 +90,9 @@ Use the Android app and the dashboard.
   `adb pull /sdcard/demo.mp4`.
 - **Dashboard**: run the Worker locally on `127.0.0.1:8788` and use OBS Studio
   (free) with a 1920×1080 display capture.
-- **Real packet photo**: use `cv/test_images/tata_salt_coin_valid_ean_test.jpg`
-  so the demo shows a valid coin and barcode.
+- **Real packet photo**: place a real ₹10 coin on a real packet. Keep the coin
+  flat, in the same plane as the back label, and in good light. Do not use
+  drawings of packets or coins.
 
 ### Step 2 — Write or improve the script
 
@@ -82,16 +105,16 @@ Use the Android app and the dashboard.
 
 - **Google AI Studio (free key)**: open AI Studio, choose **Generate speech**
   (Gemini TTS), paste the script, choose a clear voice, and download the WAV.
-  Free tier is enough for a 75-second narration. Use one voice for the whole
+  Free tier is enough for a 65-second narration. Use one voice for the whole
   video.
-- **ChatGPT Plus**: use Voice Mode -> record the script yourself, or ask it to
+- **ChatGPT Plus**: use Voice Mode → record the script yourself, or ask it to
   polish the script for the voice actor.
 
 ### Step 4 — Make music (optional)
 
 - Use YouTube Audio Library or Pixabay Music (free, no attribution needed) for a
-  calm technology track. Keep the music 15–20 dB below the voice and fade it out
-  at the end.
+  modern technology score. Keep the music 15–20 dB below the voice and fade it
+  out at the end.
 
 ### Step 5 — Edit
 
@@ -100,7 +123,9 @@ Use the Android app and the dashboard.
   - Put the phone screens on the left and the text on the right.
   - Use short fades (0.3 s) for every scene.
   - Keep each sentence on its own card.
-  - Burn no captions if you upload captions separately; the voiceover is clear.
+  - Add one whoosh per scene change and one click per row that lands.
+  - Keep the guard band value (±0.30 mm) and coin size (27.00 mm) in a big,
+    high-contrast card.
 - Export **H.264 MP4**, 1080p, 10–15 Mbps.
 
 ### Step 6 — Put it in the repository
@@ -114,5 +139,5 @@ Use the Android app and the dashboard.
 
 - The AI Studio free key is enough for TTS. Veo video models need a paid plan
   and are not needed for this video.
-- Keep the total video under 50 MB. The current file is 11 MB.
+- Keep the total video under 50 MB. The current file is 15 MB.
 - Keep all numbers in the video equal to the numbers in the repository.
