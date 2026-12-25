@@ -4,6 +4,11 @@ name: Build unsigned iOS IPA
 # No Apple account, certificate or secret is needed for this build.
 # The .ipa must be signed on a PC/Mac (for example with Sideloadly or AltStore)
 # before it can be installed on an iPhone.
+#
+# Why two runners? Since November 2026 GitHub's hosted macOS arm64 pool
+# (macos-latest) is often full. Jobs wait about 15 minutes, then end with
+# "The job was not acquired by Runner of type hosted". The two Intel pools
+# below run in parallel, so at least one build gets a machine.
 
 on:
   workflow_dispatch: # Actions tab -> "Run workflow" button
@@ -23,9 +28,13 @@ permissions:
 
 jobs:
   build-ios-ipa:
-    name: Unsigned IPA (macOS runner)
-    runs-on: macos-latest
+    name: Unsigned IPA (${{ matrix.runner }})
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15-intel, macos-26-intel]
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -88,7 +97,7 @@ jobs:
       - name: Upload IPA artifact
         uses: actions/upload-artifact@v4
         with:
-          name: PakkaCheck-unsigned-ipa
+          name: PakkaCheck-unsigned-ipa-${{ matrix.runner }}
           path: ${{ steps.locate.outputs.dir }}/build/ios/unsigned-ipa/PakkaCheck-unsigned.ipa
           if-no-files-found: error
           retention-days: 14
