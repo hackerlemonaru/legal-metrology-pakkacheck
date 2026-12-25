@@ -1,0 +1,65 @@
+{
+  "model_family": "YOLOv8 / OpenCV Sub-pixel Pipeline",
+  "model_artifact_status": "MODEL ARTIFACT IN TRAINING BY ARENA.AI \u2014 OPENCV GEOMETRIC EXTRACTION ACTIVE",
+  "test_image": "cv/test_images/tata_salt_r10_test.jpg",
+  "image_resolution": "900x1200",
+  "coin_detection": {
+    "yolo_candidate_confidence": 0.96,
+    "ellipse_major_axis_px": 193.3,
+    "ellipse_minor_axis_px": 187.33,
+    "aspect_ratio": 0.969,
+    "ring_ratio": 0.601,
+    "ring_ratio_valid": true,
+    "perspective_tilt_degrees": 14.28,
+    "shadow_gradient_std": 42.22,
+    "relief_texture_variance": 793.92,
+    "passed_physical_tests": "3 of 3",
+    "validation_status": "VALIDATED"
+  },
+  "calibration": {
+    "reference_standard_mm": 27.0,
+    "px_to_mm": 0.13968,
+    "calibration_status": "SUCCESS"
+  },
+  "target_measurements": [
+    {
+      "field": "MRP Numeral Height",
+      "target_height_px": 21.03,
+      "px_to_mm": 0.13968,
+      "measured_height_mm": 2.94,
+      "uncertainty_mm": 0.3,
+      "required_min_mm": 2.5,
+      "status": "PASS",
+      "rule": "Rule 7 Table-I"
+    },
+    {
+      "field": "Net Quantity Numeral Height",
+      "target_height_px": 19.14,
+      "px_to_mm": 0.13968,
+      "measured_height_mm": 2.67,
+      "uncertainty_mm": 0.3,
+      "required_min_mm": 2.5,
+      "status": "PASS",
+      "rule": "Rule 7 Table-I"
+    }
+  ],
+  "ocr_status": {
+    "runtime_status": "STRUCTURED INTERFACE & PARSER READY \u2014 ML KIT ON-DEVICE BRIDGE PENDING ANDROID HARDWARE",
+    "extracted_fields": {
+      "gtin": "8901030022180",
+      "product_name": "TATA SALT",
+      "declared_net_quantity": "1 kg",
+      "declared_mrp": "Rs 28.00",
+      "manufacturer_name": "Tata Consumer Products Limited",
+      "pin_code": "700020",
+      "consumer_care": "1800-209-1234",
+      "country_of_origin": "India"
+    }
+  },
+  "barcode_status": {
+    "runtime_status": "EAN-13 DECODER ACTIVE",
+    "decoded_gtin": "8901030022180",
+    "format": "EAN-13",
+    "confidence": 0.99
+  }
+}

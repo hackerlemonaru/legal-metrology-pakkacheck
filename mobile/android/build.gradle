@@ -1,0 +1,31 @@
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+rootProject.buildDir = "../build"
+subprojects {
+    project.buildDir = "${rootProject.buildDir}/${project.name}"
+}
+subprojects {
+    project.evaluationDependsOn(":app")
+}
+
+// Sync Kotlin JVM target to each library module's own Java target (mixed-plugin builds:
+// tflite_flutter ships Java 11, camerax ships Java 17 — Kotlin must match per-module)
+subprojects {
+    plugins.withId('com.android.library') {
+        def androidExt = extensions.findByName('android')
+        if (androidExt != null) {
+            tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+                kotlinOptions.jvmTarget = androidExt.compileOptions.sourceCompatibility
+            }
+        }
+    }
+}
+
+tasks.register("clean", Delete) {
+    delete rootProject.buildDir
+}

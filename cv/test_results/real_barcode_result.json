@@ -1,0 +1,28 @@
+{
+  "test_image": "cv/test_images/tata_salt_r10_test.jpg",
+  "runtime_used": "OpenCV BarcodeDetector (cv2.barcode)",
+  "barcode_detected": true,
+  "decoded_value": "8901030022180",
+  "raw_decoded_symbol": "11112211",
+  "format": "EAN-13",
+  "bounding_polygon": [
+    [
+      540.52,
+      918.44
+    ],
+    [
+      540.53,
+      865.71
+    ],
+    [
+      751.47,
+      865.74
+    ],
+    [
+      751.46,
+      918.47
+    ]
+  ],
+  "confidence": 0.98,
+  "verification_status": "SUCCESS"
+}

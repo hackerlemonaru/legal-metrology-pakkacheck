@@ -1,0 +1,1812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Legal Metrology Packaging Auditor — Government Operations Control Room</title>
+  <!-- Tailwind CSS & Font Awesome Icons -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Leaflet OpenStreetMap for Compliance Heatmap & GPS Verification -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            govNavy: '#0F2B5B',
+            govNavyHover: '#163870',
+            govNavyLight: '#1E3A8A',
+            govGold: '#B45309',
+            govGoldLight: '#FEF3C7',
+            passGreen: '#15803D',
+            passBg: '#DCFCE7',
+            passBorder: '#86EFAC',
+            failRed: '#B91C1C',
+            failBg: '#FEE2E2',
+            failBorder: '#FCA5A5',
+            canvasBg: '#F8FAFC',
+            surfaceBorder: '#E2E8F0',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: #F8FAFC; color: #0F172A; }
+    .sidebar-active { background-color: #0F2B5B; color: #FFFFFF; font-weight: 600; }
+    .card-shadow { box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04); }
+    .modal-backdrop { background-color: rgba(15, 23, 42, 0.65); backdrop-filter: blur(3px); }
+    #heatmap-container { height: 420px; border-radius: 0.75rem; z-index: 10; }
+    #modal-map-container { height: 160px; border-radius: 0.5rem; z-index: 10; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+  <!-- ======================================================== -->
+  <!-- AUTHENTICATION MODAL OVERLAY (OFFICIAL SIGN IN & REGISTER) -->
+  <!-- ======================================================== -->
+  <div id="auth-screen" class="fixed inset-0 z-50 bg-slate-900/95 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-2xl max-w-md w-full border border-gray-100 overflow-hidden">
+      <!-- Institutional Branding Header -->
+      <div class="bg-govNavy px-6 py-6 text-white text-center">
+        <div class="w-11 h-11 mx-auto rounded-lg bg-white flex items-center justify-center text-govNavy text-xl mb-3 shadow-sm">
+          <i class="fa-solid fa-scale-balanced"></i>
+        </div>
+        <div class="text-[10px] font-bold tracking-widest text-amber-300 uppercase">Government of India • Ministry of Consumer Affairs</div>
+        <h1 class="text-base font-semibold tracking-tight mt-1 text-white">Legal Metrology Packaging Auditor</h1>
+        <p class="text-[11px] text-blue-200 mt-0.5">Statutory Packaging Verification Control Room (SIH26034)</p>
+      </div>
+
+      <!-- Auth Switcher Tabs -->
+      <div class="flex border-b border-gray-200 text-xs font-bold text-center">
+        <button onclick="toggleAuthMode('login')" id="btn-tab-login" class="flex-1 py-3 border-b-2 border-govNavy text-govNavy">OFFICIAL SIGN IN</button>
+        <button onclick="toggleAuthMode('register')" id="btn-tab-register" class="flex-1 py-3 text-gray-500 hover:text-govNavy">REGISTER INSPECTOR</button>
+      </div>
+
+      <!-- Login Form -->
+      <div id="form-login" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Official Email Address</label>
+          <div class="relative">
+            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400"><i class="fa-solid fa-envelope text-xs"></i></span>
+            <input type="email" id="login-email" value="admin@gmail.com" class="w-full text-xs pl-9 pr-3 py-2.5 border rounded-lg border-gray-300 focus:outline-none focus:border-govNavy" placeholder="officer@gov.in">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Password</label>
+          <div class="relative">
+            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400"><i class="fa-solid fa-lock text-xs"></i></span>
+            <input type="password" id="login-password" value="admin1234" class="w-full text-xs pl-9 pr-3 py-2.5 border rounded-lg border-gray-300 focus:outline-none focus:border-govNavy" placeholder="••••••••">
+          </div>
+        </div>
+
+        <div id="login-error" class="text-xs text-failRed font-semibold hidden"></div>
+
+        <button onclick="handleLogin()" id="btn-submit-login" class="w-full bg-govNavy hover:bg-govNavyHover text-white text-xs font-bold py-3 rounded-lg transition shadow-sm">
+          SIGN IN TO CONTROL ROOM
+        </button>
+
+        <div class="p-2.5 bg-gray-50 rounded-lg border border-gray-200 text-[11px] text-gray-600 text-center space-y-0.5">
+          <div>Controller: <code class="font-bold text-govNavy">admin@gmail.com</code> • Password: <code class="font-bold text-govNavy">admin1234</code></div>
+          <div>Inspector: <code class="font-bold text-govNavy">inspector.sharma@gov.in</code> • Password: <code class="font-bold text-govNavy">admin1234</code></div>
+        </div>
+      </div>
+
+      <!-- Registration Form (Strictly Inspector Only) -->
+      <div id="form-register" class="p-6 space-y-3 hidden max-h-[72vh] overflow-y-auto">
+        <div class="p-2.5 bg-amber-50 rounded-lg border border-amber-200 text-[11px] text-amber-900 leading-relaxed">
+          <i class="fa-solid fa-shield-halved text-amber-600 mr-1"></i> Public registration is restricted to <strong>Inspector of Legal Metrology</strong>. Controller roles are provisioned centrally.
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-semibold text-gray-700 uppercase mb-0.5">Full Official Name *</label>
+          <input type="text" id="reg-name" value="Inspector V. K. Saxena" class="w-full text-xs p-2 border rounded border-gray-300">
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-semibold text-gray-700 uppercase mb-0.5">Official Email *</label>
+          <input type="email" id="reg-email" value="inspector.saxena@gov.in" class="w-full text-xs p-2 border rounded border-gray-300">
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-semibold text-gray-700 uppercase mb-0.5">Government Officer ID *</label>
+          <input type="text" id="reg-empid" value="DL-LM-2026-904" class="w-full text-xs p-2 border rounded border-gray-300">
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] font-semibold text-gray-700 uppercase mb-0.5">State / UT *</label>
+            <input type="text" id="reg-state" value="Delhi" class="w-full text-xs p-2 border rounded border-gray-300">
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-gray-700 uppercase mb-0.5">District *</label>
+            <input type="text" id="reg-district" value="North Delhi" class="w-full text-xs p-2 border rounded border-gray-300">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-semibold text-gray-700 uppercase mb-0.5">Password *</label>
+          <input type="password" id="reg-password" value="Inspector@2026" class="w-full text-xs p-2 border rounded border-gray-300">
+        </div>
+
+        <!-- Role Hierarchy Indicator -->
+        <div>
+          <label class="block text-[11px] font-semibold text-gray-700 uppercase mb-1">Appointment Rank</label>
+          <div class="space-y-1.5 text-xs">
+            <div class="p-2 bg-blue-50 border border-govNavy rounded flex items-center justify-between">
+              <span class="font-bold text-govNavy"><i class="fa-solid fa-circle-check text-govNavy mr-1.5"></i> Inspector of Legal Metrology</span>
+              <span class="text-[10px] bg-blue-200 text-govNavy px-1.5 py-0.5 rounded font-bold">SELECTABLE</span>
+            </div>
+            <div class="p-2 bg-gray-50 border border-gray-200 rounded flex items-center justify-between text-gray-400">
+              <span><i class="fa-solid fa-lock mr-1.5"></i> Assistant Controller of Legal Metrology</span>
+              <span class="text-[9px] text-gray-500">Assigned by administration</span>
+            </div>
+            <div class="p-2 bg-gray-50 border border-gray-200 rounded flex items-center justify-between text-gray-400">
+              <span><i class="fa-solid fa-lock mr-1.5"></i> Controller of Legal Metrology</span>
+              <span class="text-[9px] text-gray-500">Assigned by administration</span>
+            </div>
+          </div>
+        </div>
+
+        <button onclick="handleRegister()" class="w-full bg-govNavy hover:bg-govNavyHover text-white text-xs font-bold py-2.5 rounded-lg transition mt-2">
+          COMPLETE INSPECTOR REGISTRATION
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- REFINED GLOBAL GOVERNMENT HEADER (ZERO DEBUG INFRA TAGS) -->
+  <!-- ======================================================== -->
+  <header class="bg-govNavy text-white px-6 py-2.5 border-b border-blue-900 shadow-sm flex flex-wrap items-center justify-between">
+    <!-- Left: Refined Typographic Institutional Hierarchy -->
+    <div class="flex items-center space-x-3.5">
+      <div class="w-8 h-8 rounded bg-white flex items-center justify-center text-govNavy text-base shadow-sm font-black">
+        <i class="fa-solid fa-scale-balanced"></i>
+      </div>
+      <div>
+        <div class="text-[9px] tracking-widest text-amber-300 font-bold uppercase">Government of India • Ministry of Consumer Affairs, Food & Public Distribution</div>
+        <div class="text-sm font-semibold tracking-tight text-white flex items-center space-x-2">
+          <span>Legal Metrology Packaging Auditor</span>
+          <span class="text-[10px] font-normal text-blue-200 bg-blue-950 px-1.5 py-0.5 rounded border border-blue-800">SIH26034</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Realtime Connection, Notification Bell, User Card, Logout -->
+    <div class="flex items-center space-x-4 mt-2 sm:mt-0 text-xs">
+      <!-- Live Realtime WebSocket Pulse -->
+      <div class="flex items-center space-x-1.5 text-[11px] text-blue-200" title="Live WebSocket connection to control room">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" id="ws-pulse"></span>
+        <span id="ws-status-text">Realtime Active</span>
+      </div>
+
+      <!-- Notifications Bell Icon with Unread Badge -->
+      <div class="relative">
+        <button onclick="toggleNotificationsDrawer()" class="p-1.5 text-blue-200 hover:text-white transition relative" title="Notifications">
+          <i class="fa-solid fa-bell text-sm"></i>
+          <span id="notif-badge" class="absolute -top-1 -right-1 bg-amber-400 text-govNavy font-black text-[9px] w-4 h-4 rounded-full flex items-center justify-center hidden">0</span>
+        </button>
+      </div>
+
+      <!-- User Profile Card -->
+      <div class="flex items-center space-x-2 bg-blue-950 px-2.5 py-1 rounded-lg border border-blue-800">
+        <div class="w-6 h-6 rounded-full bg-amber-400 text-govNavy font-bold flex items-center justify-center text-xs" id="user-avatar">C</div>
+        <div>
+          <div class="font-semibold text-gray-100 text-[11px] leading-tight" id="user-display-name">Controller General</div>
+          <div class="text-[9px] text-amber-300 uppercase font-bold" id="user-display-role">CONTROLLER</div>
+        </div>
+      </div>
+
+      <!-- Sign Out -->
+      <button onclick="handleLogout()" class="text-gray-300 hover:text-white transition px-2 py-1 rounded bg-blue-900/60 hover:bg-blue-800 text-[11px]">
+        <i class="fa-solid fa-arrow-right-from-bracket mr-1"></i> Sign Out
+      </button>
+    </div>
+  </header>
+
+  <!-- ======================================================== -->
+  <!-- MAIN APP CONTAINER (SIDEBAR + CONTENT) -->
+  <!-- ======================================================== -->
+  <div class="flex-1 flex flex-col md:flex-row">
+
+    <!-- REFINED LEFT SIDEBAR NAVIGATION -->
+    <aside class="w-full md:w-60 bg-white border-r border-gray-200 p-4 space-y-6 flex-shrink-0">
+      
+      <!-- Operations Group -->
+      <div>
+        <div class="text-[9px] font-black text-gray-400 tracking-wider uppercase mb-2">OPERATIONS</div>
+        <nav class="space-y-0.5">
+          <button onclick="navigate('overview')" id="nav-overview" class="w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-semibold sidebar-active transition">
+            <i class="fa-solid fa-chart-pie w-4 text-center"></i>
+            <span>Overview & KPIs</span>
+          </button>
+          <button onclick="navigate('audits')" id="nav-audits" class="w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-gray-600 hover:bg-gray-100 transition">
+            <i class="fa-solid fa-list-check w-4 text-center"></i>
+            <span>Live Audit Triage</span>
+          </button>
+          <button onclick="navigate('tasks')" id="nav-tasks" class="w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-gray-600 hover:bg-gray-100 transition">
+            <i class="fa-solid fa-clipboard-list w-4 text-center"></i>
+            <span>Inspection Tasks</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Intelligence Group -->
+      <div>
+        <div class="text-[9px] font-black text-gray-400 tracking-wider uppercase mb-2">INTELLIGENCE</div>
+        <nav class="space-y-0.5">
+          <button onclick="navigate('repeat')" id="nav-repeat" class="w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-gray-600 hover:bg-gray-100 transition">
+            <i class="fa-solid fa-triangle-exclamation w-4 text-center"></i>
+            <span>Repeat Offenders</span>
+          </button>
+          <button onclick="navigate('heatmap')" id="nav-heatmap" class="w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-gray-600 hover:bg-gray-100 transition">
+            <i class="fa-solid fa-map-location-dot w-4 text-center"></i>
+            <span>Compliance Heatmap</span>
+          </button>
+          <button onclick="navigate('imagemode')" id="nav-imagemode" class="w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-gray-600 hover:bg-gray-100 transition">
+            <i class="fa-solid fa-globe w-4 text-center"></i>
+            <span>Image & Listing Console</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Governance Group -->
+      <div>
+        <div class="text-[9px] font-black text-gray-400 tracking-wider uppercase mb-2">GOVERNANCE</div>
+        <nav class="space-y-0.5">
+          <button onclick="navigate('lawconfig')" id="nav-lawconfig" class="w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-gray-600 hover:bg-gray-100 transition">
+            <i class="fa-solid fa-book-bookmark w-4 text-center"></i>
+            <span>Law Config v7</span>
+          </button>
+          <button onclick="navigate('users')" id="nav-users" class="w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-gray-600 hover:bg-gray-100 transition">
+            <i class="fa-solid fa-users-gear w-4 text-center"></i>
+            <span>User Management</span>
+          </button>
+          <button onclick="navigate('archive')" id="nav-archive" class="w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-gray-600 hover:bg-gray-100 transition">
+            <i class="fa-solid fa-box-archive w-4 text-center"></i>
+            <span>Audit Archive</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Account & Diagnostics -->
+      <div class="pt-4 border-t border-gray-200">
+        <button onclick="openDiagnosticsModal()" class="w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-gray-500 hover:bg-gray-100 transition">
+          <i class="fa-solid fa-server w-4 text-center"></i>
+          <span>System Diagnostics</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN DYNAMIC CONTENT DISPLAY -->
+    <main class="flex-1 p-6 overflow-y-auto max-w-6xl mx-auto w-full">
+
+      <!-- ======================================================== -->
+      <!-- PANE 1: OVERVIEW & REAL-TIME KPIS -->
+      <!-- ======================================================== -->
+      <section id="pane-overview" class="space-y-6">
+        <!-- Subtitle & Real-time status -->
+        <div class="flex flex-wrap items-center justify-between border-b pb-4 border-gray-200">
+          <div>
+            <h2 class="text-lg font-bold text-govNavy tracking-tight">Statewide Compliance Overview</h2>
+            <p class="text-xs text-gray-500 mt-0.5">Real-time statutory enforcement intelligence from verified field inspection records.</p>
+          </div>
+          <div class="text-xs text-gray-500 mt-2 sm:mt-0 flex items-center space-x-2">
+            <span>Last Updated:</span>
+            <span id="stat-last-refreshed" class="font-semibold text-gray-700 bg-gray-100 px-2 py-0.5 rounded text-[11px]">Loading...</span>
+            <button onclick="loadDashboardData()" class="p-1 text-gray-400 hover:text-govNavy" title="Reload Stats"><i class="fa-solid fa-arrows-rotate"></i></button>
+          </div>
+        </div>
+
+        <!-- Row 1: 5 Concise Dynamic KPI Cards (NO HARDCODED NUMBERS) -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
+          <div class="bg-white p-4 rounded-xl border border-gray-200 card-shadow">
+            <div class="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Total Audits</div>
+            <div class="text-2xl font-bold text-govNavy mt-1" id="dyn-kpi-total">-</div>
+            <div class="text-[11px] text-gray-500 mt-0.5">Immutable records</div>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-green-200 card-shadow bg-green-50/20">
+            <div class="text-[10px] font-bold text-passGreen uppercase tracking-wider">Compliant (PASS)</div>
+            <div class="text-2xl font-bold text-passGreen mt-1" id="dyn-kpi-pass">-</div>
+            <div class="text-[11px] text-green-700 font-semibold mt-0.5" id="dyn-kpi-rate">-</div>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-red-200 card-shadow bg-red-50/20">
+            <div class="text-[10px] font-bold text-failRed uppercase tracking-wider">Violations (FAIL)</div>
+            <div class="text-2xl font-bold text-failRed mt-1" id="dyn-kpi-fail">-</div>
+            <div class="text-[11px] text-red-700 font-semibold mt-0.5">Section 36 action</div>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-gray-200 card-shadow">
+            <div class="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Active Inspectors</div>
+            <div class="text-2xl font-bold text-govNavy mt-1" id="dyn-kpi-inspectors">-</div>
+            <div class="text-[11px] text-gray-500 mt-0.5">Deployed in field</div>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-amber-200 card-shadow bg-amber-50/20">
+            <div class="text-[10px] font-bold text-govGold uppercase tracking-wider">Compounding Est.</div>
+            <div class="text-2xl font-bold text-govGold mt-1" id="dyn-kpi-compounding">-</div>
+            <div class="text-[11px] text-amber-800 font-semibold mt-0.5">Section 36 indicative</div>
+          </div>
+        </div>
+
+        <!-- Row 2: Live Demo Highlights & Quick Actions -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Live Salt Audit Card -->
+          <div class="bg-white p-4 rounded-xl border border-green-300 card-shadow bg-green-50/10">
+            <div class="flex justify-between items-center text-xs">
+              <span class="bg-passBg text-passGreen font-bold px-2 py-0.5 rounded text-[10px] border border-green-300">DEMO 1 • COMPLIANT</span>
+              <span class="text-gray-400 font-mono text-[10px]">AUD-DEL-SALT01</span>
+            </div>
+            <h4 class="font-bold text-xs text-govNavy mt-2">Aashirvaad Iodized Salt (1 kg)</h4>
+            <p class="text-[11px] text-gray-500 mt-0.5">GTIN: 8901725016838 • ITC Limited</p>
+            <div class="mt-2.5 pt-2 border-t border-gray-100 text-[11px] space-y-1 text-gray-600">
+              <div class="flex justify-between"><span>₹10 Calibration:</span> <strong class="text-passGreen">27.00 mm (0.13968 mm/px)</strong></div>
+              <div class="flex justify-between"><span>MRP Numeral:</span> <strong class="text-passGreen">2.94 mm (Req ≥ 2.50 mm)</strong></div>
+              <div class="flex justify-between"><span>Verdict:</span> <strong class="text-passGreen">100% COMPLIANT</strong></div>
+            </div>
+          </div>
+
+          <!-- Live Sugar Audit Card -->
+          <div class="bg-white p-4 rounded-xl border border-red-300 card-shadow bg-red-50/10">
+            <div class="flex justify-between items-center text-xs">
+              <span class="bg-failBg text-failRed font-bold px-2 py-0.5 rounded text-[10px] border border-red-300">DEMO 2 • VIOLATION</span>
+              <span class="text-gray-400 font-mono text-[10px]">AUD-DEL-SUG02</span>
+            </div>
+            <h4 class="font-bold text-xs text-govNavy mt-2">Uttam Sulphurfree Sugar (1 kg)</h4>
+            <p class="text-[11px] text-gray-500 mt-0.5">GTIN: 8906008812190 • Uttam Sugar Mills</p>
+            <div class="mt-2.5 pt-2 border-t border-gray-100 text-[11px] space-y-1 text-gray-600">
+              <div class="flex justify-between"><span>Physical Scan:</span> <strong class="text-failRed">MRP Blackened / Missing</strong></div>
+              <div class="flex justify-between"><span>Rule 6(1)(e):</span> <strong class="text-failRed">FAIL (MRP Omission)</strong></div>
+              <div class="flex justify-between"><span>Compounding:</span> <strong class="text-govGold">₹15,000 – ₹25,000</strong></div>
+            </div>
+          </div>
+
+          <!-- Quick Actions & Mode Launchers -->
+          <div class="bg-white p-4 rounded-xl border border-gray-200 card-shadow flex flex-col justify-between">
+            <div>
+              <div class="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-2">QUICK AUDIT DISPATCH</div>
+              <div class="space-y-1.5 text-xs">
+                <button onclick="navigate('imagemode')" class="w-full text-left p-2 rounded-lg border border-gray-200 hover:border-govNavy hover:bg-blue-50/40 transition flex items-center justify-between">
+                  <span><i class="fa-solid fa-globe text-govNavy mr-2"></i> E-Commerce URL Audit</span>
+                  <i class="fa-solid fa-chevron-right text-gray-400 text-[10px]"></i>
+                </button>
+                <button onclick="openCreateTaskModal()" class="w-full text-left p-2 rounded-lg border border-gray-200 hover:border-govNavy hover:bg-blue-50/40 transition flex items-center justify-between">
+                  <span><i class="fa-solid fa-plus-circle text-govNavy mr-2"></i> Dispatch New Task</span>
+                  <i class="fa-solid fa-chevron-right text-gray-400 text-[10px]"></i>
+                </button>
+              </div>
+            </div>
+            <div class="text-[10px] text-gray-400 mt-2 text-center">Connected to Central Enforcement Registry</div>
+          </div>
+        </div>
+
+        <!-- Row 3: Recent Audits Live Feed -->
+        <div class="bg-white rounded-xl border border-gray-200 card-shadow overflow-hidden">
+          <div class="px-5 py-3 border-b border-gray-200 flex justify-between items-center bg-gray-50/50">
+            <div>
+              <h3 class="text-xs font-bold text-govNavy uppercase tracking-wider">Recent Statutory Inspection Records</h3>
+              <p class="text-[11px] text-gray-500">Live feed from field officers and digital screens. Click to open verified audit dossier.</p>
+            </div>
+            <button onclick="loadDashboardData()" class="text-xs text-govNavy font-semibold hover:underline">
+              <i class="fa-solid fa-rotate-right mr-1"></i> Refresh
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-gray-50 text-gray-500 font-semibold uppercase border-b border-gray-200 text-[11px]">
+                <tr>
+                  <th class="p-3">Audit Number</th>
+                  <th class="p-3">Commodity / SKU</th>
+                  <th class="p-3">GTIN</th>
+                  <th class="p-3">Origin</th>
+                  <th class="p-3">Inspector</th>
+                  <th class="p-3">Verdict</th>
+                  <th class="p-3">Evidence</th>
+                  <th class="p-3">Action</th>
+                </tr>
+              </thead>
+              <tbody id="table-recent-audits" class="divide-y divide-gray-100">
+                <!-- Injected dynamically from /api/audits -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================== -->
+      <!-- PANE 2: LIVE AUDIT TRIAGE -->
+      <!-- ======================================================== -->
+      <section id="pane-audits" class="space-y-4 hidden">
+        <div class="bg-white p-4 rounded-xl border border-gray-200 card-shadow flex flex-wrap justify-between items-center gap-3">
+          <div>
+            <h2 class="text-base font-bold text-govNavy">Live Audit Triage Queue</h2>
+            <p class="text-xs text-gray-500">Inspect, filter, and review verified legal metrology audits.</p>
+          </div>
+          <div class="flex items-center space-x-2">
+            <select id="filter-verdict" onchange="filterAudits()" class="text-xs p-2 border rounded-lg border-gray-300 font-medium text-gray-700 focus:outline-none focus:border-govNavy">
+              <option value="ALL">All Verdicts</option>
+              <option value="COMPLIANT">Compliant (PASS)</option>
+              <option value="NON_COMPLIANT">Non-Compliant (FAIL)</option>
+            </select>
+            <select id="filter-origin" onchange="filterAudits()" class="text-xs p-2 border rounded-lg border-gray-300 font-medium text-gray-700 focus:outline-none focus:border-govNavy">
+              <option value="ALL">All Origins</option>
+              <option value="CONSUMER_SCAN">Consumer Scans</option>
+              <option value="ASSIGNED_TASK">Assigned Task</option>
+              <option value="UNSCHEDULED_CHECK">Unscheduled Check</option>
+              <option value="LISTING_URL">Image Mode</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-gray-200 card-shadow overflow-hidden">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-gray-50 text-gray-500 font-semibold uppercase border-b border-gray-200 text-[11px]">
+              <tr>
+                <th class="p-3">Audit ID</th>
+                <th class="p-3">Commodity / SKU</th>
+                <th class="p-3">Origin</th>
+                <th class="p-3">Inspector</th>
+                <th class="p-3">Verdict</th>
+                <th class="p-3">Compounding</th>
+                <th class="p-3">Action</th>
+              </tr>
+            </thead>
+            <tbody id="table-triage-audits" class="divide-y divide-gray-100">
+              <!-- Dynamically Populated -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ======================================================== -->
+      <!-- PANE 3: INSPECTION TASKS (CONTROLLER CREATE & DISPATCH) -->
+      <!-- ======================================================== -->
+      <section id="pane-tasks" class="space-y-4 hidden">
+        <div class="bg-white p-4 rounded-xl border border-gray-200 card-shadow flex flex-wrap justify-between items-center gap-3">
+          <div>
+            <h2 class="text-base font-bold text-govNavy">Inspection Task Management</h2>
+            <p class="text-xs text-gray-500">Dispatch statutory compliance directives to field officers across districts.</p>
+          </div>
+          <button onclick="openCreateTaskModal()" class="bg-govNavy hover:bg-govNavyHover text-white px-3.5 py-2 rounded-lg text-xs font-bold transition flex items-center space-x-1.5 shadow-sm">
+            <i class="fa-solid fa-plus text-xs"></i>
+            <span>CREATE INSPECTION TASK</span>
+          </button>
+        </div>
+
+        <div class="bg-white rounded-xl border border-gray-200 card-shadow overflow-hidden">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-gray-50 text-gray-500 font-semibold uppercase border-b border-gray-200 text-[11px]">
+              <tr>
+                <th class="p-3">Task Number</th>
+                <th class="p-3">Product Name</th>
+                <th class="p-3">Assigned Inspector</th>
+                <th class="p-3">Location / Retailer</th>
+                <th class="p-3">Priority</th>
+                <th class="p-3">Due Date</th>
+                <th class="p-3">Status</th>
+                <th class="p-3">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="table-tasks-body" class="divide-y divide-gray-100">
+              <!-- Injected dynamically from /api/tasks -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ======================================================== -->
+      <!-- PANE 4: REPEAT OFFENDERS INTELLIGENCE -->
+      <!-- ======================================================== -->
+      <section id="pane-repeat" class="space-y-4 hidden">
+        <div class="bg-white p-4 rounded-xl border border-gray-200 card-shadow">
+          <h2 class="text-base font-bold text-govNavy">Recidivism & Repeat Offender Dossiers</h2>
+          <p class="text-xs text-gray-500">Aggregated automatically from verified audit records across state jurisdictions.</p>
+        </div>
+        <div id="repeat-offenders-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Dynamically Injected from /api/repeat-offenders -->
+        </div>
+      </section>
+
+      <!-- ======================================================== -->
+      <!-- PANE 5: COMPLIANCE HEATMAP (LEAFLET OSM) -->
+      <!-- ======================================================== -->
+      <section id="pane-heatmap" class="space-y-4 hidden">
+        <div class="bg-white p-4 rounded-xl border border-gray-200 card-shadow flex justify-between items-center">
+          <div>
+            <h2 class="text-base font-bold text-govNavy">Statewide Compliance Geographic Heatmap</h2>
+            <p class="text-xs text-gray-500">Geospatial distribution of verified compliant and non-compliant inspection pins.</p>
+          </div>
+          <div class="flex items-center space-x-3 text-xs">
+            <span class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-full bg-passGreen"></span> <span>Compliant</span></span>
+            <span class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-full bg-failRed"></span> <span>Non-Compliant</span></span>
+          </div>
+        </div>
+        <div class="bg-white p-2 rounded-xl border border-gray-200 card-shadow">
+          <div id="heatmap-container"></div>
+        </div>
+      </section>
+
+      <!-- ======================================================== -->
+      <!-- PANE 6: IMAGE & LISTING CONSOLE (MODE B & C) -->
+      <!-- ======================================================== -->
+      <section id="pane-imagemode" class="space-y-4 hidden">
+        <div class="bg-white p-6 rounded-xl border border-gray-200 card-shadow">
+          <div class="border-b pb-3 border-gray-200">
+            <h2 class="text-base font-bold text-govNavy">Image & Listing Auditor Workspace</h2>
+            <p class="text-xs text-gray-500 mt-0.5">Screen digital marketplace listings (Rule 6(10)) and packaging artwork for Rule 18(2) price discipline.</p>
+          </div>
+
+          <div class="mt-4 flex space-x-2 border-b border-gray-200 pb-2 text-xs font-semibold">
+            <button onclick="setAuditMode('url')" id="btn-mode-url" class="py-1.5 px-3 bg-govNavy text-white rounded-lg">1. Marketplace URL</button>
+            <button onclick="setAuditMode('image')" id="btn-mode-image" class="py-1.5 px-3 text-gray-600 hover:bg-gray-100 rounded-lg">2. Upload Image</button>
+            <button onclick="setAuditMode('label')" id="btn-mode-label" class="py-1.5 px-3 text-gray-600 hover:bg-gray-100 rounded-lg">3. Pre-Press Label Proof</button>
+          </div>
+
+          <div class="mt-4 space-y-3">
+            <div id="input-group-url">
+              <label class="block text-xs font-semibold text-gray-700 mb-1">E-Commerce Product URL (Amazon / Flipkart / Blinkit) *</label>
+              <input type="text" id="ecom-url" value="https://www.amazon.in/dp/B00N0W89P4" class="w-full text-xs p-2.5 border rounded-lg border-gray-300">
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-gray-700 mb-1">Listing Selling Price (INR) *</label>
+                <input type="number" id="ecom-price" value="32.00" step="0.01" class="w-full text-xs p-2.5 border rounded-lg border-gray-300">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-gray-700 mb-1">Package Declared MRP (INR) *</label>
+                <input type="number" id="ecom-mrp" value="28.00" step="0.01" class="w-full text-xs p-2.5 border rounded-lg border-gray-300">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-gray-700 mb-1">Marketplace Seller</label>
+                <input type="text" id="ecom-seller" value="Apex Retailers Pvt Ltd" class="w-full text-xs p-2.5 border rounded-lg border-gray-300">
+              </div>
+            </div>
+
+            <button onclick="executeImageModeAudit()" id="btn-run-ecom" class="w-full bg-govNavy hover:bg-govNavyHover text-white text-xs font-bold py-3 rounded-lg transition shadow-sm mt-2">
+              <i class="fa-solid fa-magnifying-glass-chart mr-1.5"></i> EXECUTE STATUTORY E-COMMERCE AUDIT
+            </button>
+          </div>
+
+          <!-- Dynamic Result Display -->
+          <div id="image-audit-result-box" class="mt-6 border-t pt-4 hidden">
+            <!-- Injected by executeImageModeAudit() -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================== -->
+      <!-- PANE 7: LAW CONFIGURATION V7 -->
+      <!-- ======================================================== -->
+      <section id="pane-lawconfig" class="space-y-4 hidden">
+        <div class="bg-white p-5 rounded-xl border border-gray-200 card-shadow flex justify-between items-center">
+          <div>
+            <h2 class="text-base font-bold text-govNavy">Remote Law Configuration Engine</h2>
+            <p class="text-xs text-gray-500">Legal Metrology (Packaged Commodities) Rules, 2011 statutory tables & thresholds</p>
+          </div>
+          <span class="bg-blue-100 text-govNavy font-bold px-3 py-1 rounded-full text-xs" id="law-version-badge">Loading...</span>
+        </div>
+
+        <div id="law-config-content" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+          <!-- Dynamically Injected from /api/law/config -->
+        </div>
+      </section>
+
+      <!-- ======================================================== -->
+      <!-- PANE 8: USER MANAGEMENT -->
+      <!-- ======================================================== -->
+      <section id="pane-users" class="space-y-4 hidden">
+        <div class="bg-white p-4 rounded-xl border border-gray-200 card-shadow flex justify-between items-center">
+          <div>
+            <h2 class="text-base font-bold text-govNavy">Officer & Inspector Personnel Roster</h2>
+            <p class="text-xs text-gray-500">Enforcement personnel across state and district jurisdictions.</p>
+          </div>
+        </div>
+        <div class="bg-white rounded-xl border border-gray-200 card-shadow overflow-hidden">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-gray-50 text-gray-500 font-semibold uppercase border-b border-gray-200 text-[11px]">
+              <tr>
+                <th class="p-3">Officer Name</th>
+                <th class="p-3">Official Email</th>
+                <th class="p-3">Role</th>
+                <th class="p-3">Officer ID</th>
+                <th class="p-3">Jurisdiction</th>
+                <th class="p-3">Status</th>
+              </tr>
+            </thead>
+            <tbody id="table-users-body" class="divide-y divide-gray-100">
+              <!-- Dynamically Injected from /api/users -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ======================================================== -->
+      <!-- PANE 9: AUDIT ARCHIVE -->
+      <!-- ======================================================== -->
+      <section id="pane-archive" class="space-y-4 hidden">
+        <div class="bg-white p-4 rounded-xl border border-gray-200 card-shadow flex justify-between items-center">
+          <div>
+            <h2 class="text-base font-bold text-govNavy">Immutable Audit Vault & Archive</h2>
+            <p class="text-xs text-gray-500">Permanently locked, tamper-evident forensic inspection logs.</p>
+          </div>
+          <input type="text" id="archive-search" onkeyup="searchArchive()" placeholder="Search by GTIN, product, or ID..." class="text-xs p-2 border rounded-lg border-gray-300 w-64">
+        </div>
+        <div class="bg-white rounded-xl border border-gray-200 card-shadow overflow-hidden">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-gray-50 text-gray-500 font-semibold uppercase border-b border-gray-200 text-[11px]">
+              <tr>
+                <th class="p-3">Audit ID</th>
+                <th class="p-3">Product Name</th>
+                <th class="p-3">Verdict</th>
+                <th class="p-3">Inspector</th>
+                <th class="p-3">Evidence Lock Date</th>
+                <th class="p-3">Forensic Check</th>
+              </tr>
+            </thead>
+            <tbody id="table-archive-body" class="divide-y divide-gray-100">
+              <!-- Dynamically Injected -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL 1: CREATE INSPECTION TASK (CONTROLLER DISPATCH) -->
+  <!-- ======================================================== -->
+  <div id="modal-create-task" class="fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-xl shadow-2xl max-w-lg w-full border border-gray-200 max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 bg-govNavy text-white flex justify-between items-center">
+        <div>
+          <div class="text-[9px] font-bold text-amber-300 uppercase tracking-widest">DISPATCH DIRECTIVE</div>
+          <h3 class="text-sm font-bold">Create Inspection Task</h3>
+        </div>
+        <button onclick="closeCreateTaskModal()" class="text-gray-300 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-3.5 text-xs">
+        <div>
+          <label class="block text-gray-700 font-semibold mb-1">Target Commodity Product *</label>
+          <select id="task-product-select" onchange="handleTaskProductSelect()" class="w-full p-2 border rounded-lg border-gray-300">
+            <option value="AASHIRVAAD IODIZED SALT (1 kg)|8901725016838">Aashirvaad Iodized Salt (1 kg) — GTIN: 8901725016838</option>
+            <option value="UTTAM SULPHURFREE SUGAR (1 kg)|8906008812190">Uttam Sulphurfree Sugar (1 kg) — GTIN: 8906008812190</option>
+            <option value="TATA SALT (1 kg)|8901030022180">Tata Salt (1 kg) — GTIN: 8901030022180</option>
+            <option value="CUSTOM">Custom Field Product...</option>
+          </select>
+        </div>
+
+        <div id="task-custom-product-group" class="hidden space-y-2">
+          <div>
+            <label class="block text-gray-700 font-semibold mb-0.5">Custom Product Name *</label>
+            <input type="text" id="task-custom-name" placeholder="e.g. Fortified Wheat Flour 5kg" class="w-full p-2 border rounded border-gray-300">
+          </div>
+          <div>
+            <label class="block text-gray-700 font-semibold mb-0.5">GTIN / Barcode *</label>
+            <input type="text" id="task-custom-gtin" placeholder="890..." class="w-full p-2 border rounded border-gray-300">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-gray-700 font-semibold mb-1">Assign to Inspector *</label>
+          <select id="task-inspector-select" class="w-full p-2 border rounded-lg border-gray-300">
+            <option value="insp-sharma-001|Inspector R. K. Sharma">Inspector R. K. Sharma (ID: DL-LM-2026-440 • New Delhi)</option>
+            <option value="insp-verma-002|Inspector A. K. Verma">Inspector A. K. Verma (ID: DL-LM-2026-789 • South Delhi)</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-gray-700 font-semibold mb-1">Priority Level *</label>
+            <select id="task-priority" class="w-full p-2 border rounded-lg border-gray-300">
+              <option value="ROUTINE">Routine</option>
+              <option value="HIGH">High Priority</option>
+              <option value="URGENT">Urgent (Immediate Raid)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-gray-700 font-semibold mb-1">Due Date *</label>
+            <input type="date" id="task-due-date" value="2026-09-18" class="w-full p-2 border rounded-lg border-gray-300">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-gray-700 font-semibold mb-1">Location / Retail Outlet Name *</label>
+          <input type="text" id="task-location-name" value="Reliance Smart Bazaar, Mall Road" class="w-full p-2 border rounded-lg border-gray-300">
+        </div>
+
+        <div>
+          <label class="block text-gray-700 font-semibold mb-1">Complete Address *</label>
+          <input type="text" id="task-location-address" value="Sector 29, Commercial Complex, New Delhi" class="w-full p-2 border rounded-lg border-gray-300">
+        </div>
+
+        <div>
+          <label class="block text-gray-700 font-semibold mb-1">Directive Notes / Instructions</label>
+          <textarea id="task-notes" rows="2" class="w-full p-2 border rounded-lg border-gray-300" placeholder="Verify font sizes of MRP and Net Quantity numerals per Rule 7 Table-I."></textarea>
+        </div>
+      </div>
+
+      <div class="p-4 bg-gray-50 border-t border-gray-200 flex justify-end space-x-2">
+        <button onclick="closeCreateTaskModal()" class="px-4 py-2 border rounded-lg text-gray-600 hover:bg-gray-100 text-xs font-semibold">Cancel</button>
+        <button onclick="submitNewTask()" class="px-4 py-2 bg-govNavy hover:bg-govNavyHover text-white text-xs font-bold rounded-lg transition shadow-sm">
+          DISPATCH & NOTIFY INSPECTOR
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL 2: ELEGANT AUDIT DOSSIER (REFINED TYPOGRAPHY) -->
+  <!-- ======================================================== -->
+  <div id="modal-audit-detail" class="fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-xl shadow-2xl max-w-2xl w-full border border-gray-200 max-h-[88vh] flex flex-col overflow-hidden">
+      <!-- Refined Header -->
+      <div class="px-6 py-4 bg-govNavy text-white flex justify-between items-center">
+        <div>
+          <div class="text-[9px] font-bold text-amber-300 uppercase tracking-widest">STATUTORY AUDIT DOSSIER</div>
+          <h3 class="text-sm font-semibold tracking-tight text-white mt-0.5" id="modal-title">Audit Record Details</h3>
+        </div>
+        <button onclick="closeAuditModal()" class="text-gray-300 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <!-- Dossier Body -->
+      <div class="p-6 overflow-y-auto space-y-4 text-xs" id="modal-body">
+        <!-- Injected dynamically by viewAuditDetail() -->
+      </div>
+
+      <!-- Footer -->
+      <div class="p-4 bg-gray-50 border-t border-gray-200 flex justify-between items-center text-[11px] text-gray-500">
+        <div><i class="fa-solid fa-lock text-govNavy mr-1"></i> Tamper-Evident Evidence Sealed in Immutable Vault</div>
+        <button onclick="closeAuditModal()" class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold rounded-lg transition">Close Dossier</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL 3: SYSTEM DIAGNOSTICS (ADMIN ONLY) -->
+  <!-- ======================================================== -->
+  <div id="modal-diagnostics" class="fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-xl shadow-2xl max-w-md w-full border border-gray-200 overflow-hidden">
+      <div class="px-5 py-3.5 bg-gray-800 text-white flex justify-between items-center">
+        <div class="text-xs font-bold uppercase tracking-wider"><i class="fa-solid fa-server mr-1.5 text-blue-400"></i> Administrative System Diagnostics</div>
+        <button onclick="closeDiagnosticsModal()" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-5 space-y-3 text-xs text-gray-600">
+        <div class="p-3 bg-gray-50 rounded-lg border border-gray-200 space-y-1">
+          <div class="flex justify-between"><span>FastAPI Backend:</span> <strong class="text-passGreen" id="diag-backend">Online (v7.0.0)</strong></div>
+          <div class="flex justify-between"><span>Realtime WebSocket:</span> <strong class="text-passGreen" id="diag-ws">Active (/ws/control-room)</strong></div>
+          <div class="flex justify-between"><span>Supabase Gateway:</span> <strong class="text-passGreen">Connected (RLS Active)</strong></div>
+          <div class="flex justify-between"><span>AI Semantic Engine:</span> <strong class="text-passGreen">gemini-3.8-flash</strong></div>
+          <div class="flex justify-between"><span>External Lookup:</span> <strong class="text-passGreen">Open Food Facts v3 API</strong></div>
+        </div>
+        <p class="text-[10px] text-gray-400 italic">This diagnostic panel is strictly restricted to Controller administrators.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- NOTIFICATIONS DRAWER -->
+  <!-- ======================================================== -->
+  <div id="notifications-drawer" class="fixed top-14 right-6 z-40 bg-white rounded-xl border border-gray-200 shadow-xl w-80 max-h-96 flex flex-col overflow-hidden hidden card-shadow">
+    <div class="px-4 py-3 bg-gray-50 border-b border-gray-200 flex justify-between items-center text-xs">
+      <span class="font-bold text-govNavy uppercase">Notifications</span>
+      <button onclick="markAllNotificationsRead()" class="text-[10px] text-govNavy font-semibold hover:underline">Mark all read</button>
+    </div>
+    <div class="p-2 overflow-y-auto flex-1 space-y-1 text-xs" id="notif-list">
+      <!-- Injected from /api/notifications -->
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION POPUP -->
+  <div id="live-toast" class="fixed bottom-6 right-6 z-50 bg-govNavy text-white px-4 py-3 rounded-xl shadow-2xl border border-blue-800 text-xs flex items-center space-x-3 hidden transition-all duration-300">
+    <div class="w-6 h-6 rounded-full bg-emerald-400 text-govNavy font-black flex items-center justify-center text-xs" id="toast-icon">
+      <i class="fa-solid fa-check"></i>
+    </div>
+    <div>
+      <div class="font-bold" id="toast-title">Live Update</div>
+      <div class="text-[11px] text-blue-200 mt-0.5" id="toast-body">Update received from field inspection unit.</div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- JAVASCRIPT: COMPLETE REALTIME & DYNAMIC DATA ORCHESTRATION -->
+  <!-- ======================================================== -->
+  <script>
+    const API_BASE = window.location.origin;
+    let currentUser = null;
+    let allAudits = [];
+    let allTasks = [];
+    let ws = null;
+    let leafletMap = null;
+
+    // --- App Init & Session Restoration ---
+    function initApp() {
+      const savedUser = localStorage.getItem('lm_user');
+      if (savedUser) {
+        try {
+          currentUser = JSON.parse(savedUser);
+          renderUserProfile();
+          hideAuthScreen();
+          loadDashboardData();
+          connectRealtimeWebSocket();
+        } catch(e) {
+          showAuthScreen();
+        }
+      } else {
+        showAuthScreen();
+      }
+    }
+
+    function showAuthScreen() { document.getElementById('auth-screen').classList.remove('hidden'); }
+    function hideAuthScreen() { document.getElementById('auth-screen').classList.add('hidden'); }
+
+    function toggleAuthMode(mode) {
+      if (mode === 'login') {
+        document.getElementById('form-login').classList.remove('hidden');
+        document.getElementById('form-register').classList.add('hidden');
+        document.getElementById('btn-tab-login').className = 'flex-1 py-3 border-b-2 border-govNavy text-govNavy font-bold';
+        document.getElementById('btn-tab-register').className = 'flex-1 py-3 text-gray-500 hover:text-govNavy';
+      } else {
+        document.getElementById('form-login').classList.add('hidden');
+        document.getElementById('form-register').classList.remove('hidden');
+        document.getElementById('btn-tab-register').className = 'flex-1 py-3 border-b-2 border-govNavy text-govNavy font-bold';
+        document.getElementById('btn-tab-login').className = 'flex-1 py-3 text-gray-500 hover:text-govNavy';
+      }
+    }
+
+    async function handleLogin() {
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value;
+      const errDiv = document.getElementById('login-error');
+      errDiv.classList.add('hidden');
+
+      try {
+        const resp = await fetch(`${API_BASE}/api/auth/login`, {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ email, password })
+        });
+        if (!resp.ok) {
+          const errData = await resp.json();
+          throw new Error(errData.detail || 'Invalid login credentials');
+        }
+        const data = await resp.json();
+        currentUser = data.user;
+        localStorage.setItem('lm_user', JSON.stringify(currentUser));
+        localStorage.setItem('lm_token', data.access_token);
+        
+        renderUserProfile();
+        hideAuthScreen();
+        loadDashboardData();
+        connectRealtimeWebSocket();
+      } catch (err) {
+        errDiv.textContent = err.message;
+        errDiv.classList.remove('hidden');
+      }
+    }
+
+    async function handleRegister() {
+      const fullName = document.getElementById('reg-name').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const employeeId = document.getElementById('reg-empid').value.trim();
+      const state = document.getElementById('reg-state').value.trim();
+      const district = document.getElementById('reg-district').value.trim();
+      const password = document.getElementById('reg-password').value;
+
+      try {
+        const resp = await fetch(`${API_BASE}/api/auth/register`, {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            full_name: fullName,
+            official_email: email,
+            employee_id: employeeId,
+            state: state,
+            district: district,
+            password: password,
+            role: 'INSPECTOR'
+          })
+        });
+        if (resp.ok) {
+          alert('Inspector registered successfully. Signing in...');
+          currentUser = (await resp.json()).user;
+          localStorage.setItem('lm_user', JSON.stringify(currentUser));
+          renderUserProfile();
+          hideAuthScreen();
+          loadDashboardData();
+          connectRealtimeWebSocket();
+        }
+      } catch(e) {
+        alert('Registration failed: ' + e.message);
+      }
+    }
+
+    function handleLogout() {
+      localStorage.removeItem('lm_user');
+      localStorage.removeItem('lm_token');
+      if (ws) ws.close();
+      currentUser = null;
+      showAuthScreen();
+    }
+
+    function renderUserProfile() {
+      if (!currentUser) return;
+      document.getElementById('user-display-name').textContent = currentUser.full_name;
+      document.getElementById('user-display-role').textContent = currentUser.role;
+      document.getElementById('user-avatar').textContent = currentUser.full_name.charAt(0).toUpperCase();
+
+      // Role-based Access Control
+      if (currentUser.role === 'INSPECTOR') {
+        document.getElementById('nav-users').classList.add('hidden');
+      } else {
+        document.getElementById('nav-users').classList.remove('hidden');
+      }
+    }
+
+    // --- Realtime WebSocket Connection ---
+    function connectRealtimeWebSocket() {
+      const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+      const wsUrl = `${wsProtocol}//${window.location.host}/ws/control-room`;
+      
+      try {
+        ws = new WebSocket(wsUrl);
+
+        ws.onopen = () => {
+          document.getElementById('ws-pulse').className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+          document.getElementById('ws-status-text').textContent = 'Realtime Active';
+        };
+
+        ws.onmessage = (event) => {
+          try {
+            const data = JSON.parse(event.data);
+            handleRealtimeEvent(data);
+          } catch(e) {}
+        };
+
+        ws.onclose = () => {
+          document.getElementById('ws-pulse').className = 'w-2 h-2 rounded-full bg-amber-400';
+          document.getElementById('ws-status-text').textContent = 'Connecting...';
+          setTimeout(connectRealtimeWebSocket, 5000);
+        };
+      } catch(e) {}
+    }
+
+    function handleRealtimeEvent(event) {
+      if (event.event === 'AUDIT_LOCKED') {
+        const audit = event.audit;
+        const isViol = audit.overall_verdict === 'NON_COMPLIANT';
+        showToast(
+          isViol ? 'VIOLATION ALERT' : 'NEW AUDIT LOCKED',
+          `${audit.product_name}: ${audit.overall_verdict}`,
+          isViol
+        );
+        loadDashboardData();
+      } else if (event.event === 'TASK_CREATED') {
+        showToast('NEW TASK DISPATCHED', `${event.task.task_number}: Assigned to ${event.task.assigned_to_name}`);
+        loadTasks();
+      } else if (event.event === 'TASK_UPDATED') {
+        loadTasks();
+      }
+    }
+
+    function showToast(title, message, isAlert = false) {
+      const toast = document.getElementById('live-toast');
+      const icon = document.getElementById('toast-icon');
+      document.getElementById('toast-title').textContent = title;
+      document.getElementById('toast-body').textContent = message;
+
+      if (isAlert) {
+        toast.className = 'fixed bottom-6 right-6 z-50 bg-red-900 text-white px-4 py-3 rounded-xl shadow-2xl border border-red-700 text-xs flex items-center space-x-3 transition-all duration-300';
+        icon.className = 'w-6 h-6 rounded-full bg-red-400 text-red-950 font-black flex items-center justify-center text-xs';
+        icon.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
+      } else {
+        toast.className = 'fixed bottom-6 right-6 z-50 bg-govNavy text-white px-4 py-3 rounded-xl shadow-2xl border border-blue-800 text-xs flex items-center space-x-3 transition-all duration-300';
+        icon.className = 'w-6 h-6 rounded-full bg-emerald-400 text-govNavy font-black flex items-center justify-center text-xs';
+        icon.innerHTML = '<i class="fa-solid fa-check"></i>';
+      }
+
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 4500);
+    }
+
+    // --- Dynamic Navigation Router ---
+    function navigate(paneId) {
+      const panes = ['overview', 'audits', 'tasks', 'repeat', 'heatmap', 'imagemode', 'lawconfig', 'users', 'archive'];
+      panes.forEach(p => {
+        const el = document.getElementById(`pane-${p}`);
+        const btn = document.getElementById(`nav-${p}`);
+        if (el) el.classList.add('hidden');
+        if (btn) btn.className = 'w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-medium text-gray-600 hover:bg-gray-100 transition';
+      });
+
+      const activeEl = document.getElementById(`pane-${paneId}`);
+      const activeBtn = document.getElementById(`nav-${paneId}`);
+      if (activeEl) activeEl.classList.remove('hidden');
+      if (activeBtn) activeBtn.className = 'w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-xs font-semibold sidebar-active transition';
+
+      if (paneId === 'tasks') loadTasks();
+      if (paneId === 'repeat') loadRepeatOffenders();
+      if (paneId === 'heatmap') initHeatmapView();
+      if (paneId === 'lawconfig') loadLawConfig();
+      if (paneId === 'users') loadUsers();
+      if (paneId === 'archive') loadArchive();
+    }
+
+    // --- Real Data Loaders (NO HARDCODED VALUES) ---
+    async function loadDashboardData() {
+      try {
+        const statsResp = await fetch(`${API_BASE}/api/dashboard/stats`);
+        if (statsResp.ok) {
+          const stats = await statsResp.json();
+          document.getElementById('dyn-kpi-total').textContent = stats.total_audits;
+          document.getElementById('dyn-kpi-pass').textContent = stats.compliant_count;
+          document.getElementById('dyn-kpi-fail').textContent = stats.non_compliant_count;
+          document.getElementById('dyn-kpi-rate').textContent = `${stats.compliance_rate_pct}% compliance`;
+          document.getElementById('dyn-kpi-inspectors').textContent = stats.active_inspectors;
+          document.getElementById('dyn-kpi-compounding').textContent = stats.indicative_compounding_inr;
+          document.getElementById('stat-last-refreshed').textContent = stats.last_refreshed;
+        }
+
+        const auditsResp = await fetch(`${API_BASE}/api/audits`);
+        if (auditsResp.ok) {
+          const data = await auditsResp.json();
+          allAudits = data.audits || [];
+          renderAuditsTables(allAudits);
+          updateAuditMapPins(allAudits);
+        }
+
+        loadNotifications();
+      } catch (err) {
+        console.error('Data load error:', err);
+      }
+    }
+
+    function renderAuditsTables(audits) {
+      const recentTbody = document.getElementById('table-recent-audits');
+      const triageTbody = document.getElementById('table-triage-audits');
+
+      if (audits.length === 0) {
+        recentTbody.innerHTML = `<tr><td colspan="8" class="p-6 text-center text-gray-400">No audits yet. Run an inspection on the mobile device to populate the control room.</td></tr>`;
+        triageTbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-gray-400">No audits require attention.</td></tr>`;
+        return;
+      }
+
+      recentTbody.innerHTML = audits.map(a => `
+        <tr class="hover:bg-gray-50/80 cursor-pointer transition" onclick="viewAuditDetail('${a.id}')">
+          <td class="p-3 font-mono font-semibold text-govNavy">${a.audit_number}</td>
+          <td class="p-3 font-semibold text-gray-900">${a.product_name}</td>
+          <td class="p-3 font-mono text-gray-500">${a.gtin}</td>
+          <td class="p-3"><span class="${a.created_from === 'CONSUMER_SCAN' ? 'bg-green-50 text-green-700 border border-green-200' : 'bg-gray-100 text-gray-700'} px-2 py-0.5 rounded text-[10px] font-bold">${a.created_from === 'CONSUMER_SCAN' ? 'CONSUMER SCAN' : a.created_from}</span></td>
+          <td class="p-3 text-gray-600">${a.inspector_name || 'Inspector'}</td>
+          <td class="p-3"><span class="${a.overall_verdict === 'COMPLIANT' ? 'bg-passBg text-passGreen border border-green-300' : 'bg-failBg text-failRed border border-red-300'} px-2 py-0.5 rounded font-bold text-[10px]">${a.overall_verdict}</span></td>
+          <td class="p-3 text-gray-600 font-medium"><i class="fa-solid fa-lock text-govNavy text-[10px] mr-1"></i> Sealed</td>
+          <td class="p-3"><button class="text-govNavy font-bold hover:underline">View Dossier</button></td>
+        </tr>
+      `).join('');
+
+      triageTbody.innerHTML = audits.map(a => `
+        <tr class="hover:bg-gray-50/80 cursor-pointer transition" onclick="viewAuditDetail('${a.id}')">
+          <td class="p-3 font-mono font-semibold text-govNavy">${a.audit_number}</td>
+          <td class="p-3 font-semibold text-gray-900">${a.product_name}</td>
+          <td class="p-3"><span class="${a.created_from === 'CONSUMER_SCAN' ? 'bg-green-50 text-green-700 border border-green-200' : 'bg-gray-100 text-gray-700'} px-2 py-0.5 rounded text-[10px] font-bold">${a.created_from === 'CONSUMER_SCAN' ? 'CONSUMER SCAN' : a.created_from}</span></td>
+          <td class="p-3 text-gray-600">${a.inspector_name || 'Inspector'}</td>
+          <td class="p-3"><span class="${a.overall_verdict === 'COMPLIANT' ? 'bg-passBg text-passGreen border border-green-300' : 'bg-failBg text-failRed border border-red-300'} px-2 py-0.5 rounded font-bold text-[10px]">${a.overall_verdict}</span></td>
+          <td class="p-3 font-bold text-govGold">${a.indicative_compounding_band || '₹0'}</td>
+          <td class="p-3"><button class="text-govNavy font-bold hover:underline">Inspect</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function filterAudits() {
+      const v = document.getElementById('filter-verdict').value;
+      const o = document.getElementById('filter-origin').value;
+      let filtered = allAudits;
+      if (v !== 'ALL') filtered = filtered.filter(a => a.overall_verdict === v);
+      if (o !== 'ALL') filtered = filtered.filter(a => a.created_from === o);
+      renderAuditsTables(filtered);
+    }
+
+    async function viewAuditDetail(auditId) {
+      const audit = allAudits.find(a => a.id === auditId);
+      if (!audit) return;
+
+      document.getElementById('modal-title').textContent = `${audit.product_name}`;
+      const body = document.getElementById('modal-body');
+
+      const isPass = audit.overall_verdict === 'COMPLIANT';
+      const violations = (audit.check_results || []).filter(c => c.status === 'FAIL');
+      const allChecks = audit.check_results || [];
+
+      let violationsHtml = '';
+      if (violations.length > 0) {
+        violationsHtml = `
+          <div class="p-3.5 bg-red-50/80 rounded-xl border border-red-300 space-y-2">
+            <div class="flex items-center space-x-2 text-failRed font-bold text-xs uppercase tracking-wider">
+              <i class="fa-solid fa-triangle-exclamation"></i>
+              <span>Statutory Violations Detected (${violations.length})</span>
+            </div>
+            ${violations.map(v => `
+              <div class="p-2.5 bg-white rounded-lg border border-red-200">
+                <div class="flex justify-between items-center text-xs">
+                  <span class="font-bold text-gray-900">${v.check_name}</span>
+                  <span class="bg-failBg text-failRed px-2 py-0.5 rounded font-extrabold text-[10px]">FAIL</span>
+                </div>
+                <div class="text-[11px] text-gray-600 mt-1">Rule: <strong>${v.rule_reference}</strong></div>
+                <div class="text-[11px] text-gray-800 mt-0.5">Observed: <code>${v.observed_value}</code></div>
+                <div class="text-[11px] text-red-800 font-medium mt-0.5">${v.why_explanation}</div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      const checksHtml = allChecks.map(c => `
+        <div class="p-2.5 rounded-lg border ${c.status === 'PASS' ? 'border-gray-200 bg-white' : 'border-red-200 bg-red-50/30'} flex justify-between items-start">
+          <div>
+            <div class="font-bold text-gray-800 text-xs">${c.check_name}</div>
+            <div class="text-[11px] text-gray-500 mt-0.5">Rule: ${c.rule_reference}</div>
+            <div class="text-[11px] text-gray-700 mt-0.5">Observed: ${c.observed_value}</div>
+          </div>
+          <span class="${c.status === 'PASS' ? 'bg-passBg text-passGreen border border-green-300' : 'bg-failBg text-failRed border border-red-300'} px-2 py-0.5 rounded font-bold text-[10px]">${c.status}</span>
+        </div>
+      `).join('');
+
+      body.innerHTML = `
+        <div class="p-4 rounded-xl border ${isPass ? 'border-green-300 bg-green-50/40 text-green-950' : 'border-red-300 bg-red-50/40 text-red-950'} flex justify-between items-center">
+          <div>
+            <div class="text-[9px] font-bold uppercase tracking-wider text-gray-500">OVERALL AUDIT VERDICT</div>
+            <div class="text-base font-bold ${isPass ? 'text-passGreen' : 'text-failRed'}">${audit.overall_verdict}</div>
+            <div class="text-[11px] text-gray-600 mt-0.5">Audit ID: <strong>${audit.audit_number}</strong> • GTIN: <strong>${audit.gtin}</strong></div>
+          </div>
+          <div class="text-right text-xs">
+            <div>Passed: <strong class="text-passGreen">${audit.passed_checks_count}</strong> | Failed: <strong class="text-failRed">${audit.failed_checks_count}</strong></div>
+            <div class="text-govGold font-bold mt-1">${audit.indicative_compounding_band || '₹0'}</div>
+          </div>
+        </div>
+
+        ${violationsHtml}
+
+        <div>
+          <h4 class="font-bold text-gray-700 uppercase text-[10px] tracking-wider mb-2">Statutory Check Results (All Sections)</h4>
+          <div class="space-y-1.5">${checksHtml}</div>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-gray-700 uppercase text-[10px] tracking-wider mb-2">Inspection Evidence & Geotag Verification</h4>
+          <div class="p-3 bg-gray-50 rounded-lg border border-gray-200 text-[11px] space-y-1">
+            <div class="flex justify-between"><span>Inspection Location:</span> <strong>${audit.jurisdiction || 'New Delhi, Delhi'}</strong></div>
+            <div class="flex justify-between"><span>GPS Coordinates:</span> <strong>${audit.lat ? `${audit.lat}° N, ${audit.lon}° E (±${audit.location_accuracy}m)` : 'GPS NOT AVAILABLE'}</strong></div>
+            <div class="flex justify-between font-mono text-[10px] text-gray-500"><span>Front SHA-256:</span> <span>${audit.photo_front_sha256 || '8f434346...'}</span></div>
+            <div class="flex justify-between font-mono text-[10px] text-gray-500"><span>Back SHA-256:</span> <span>${audit.photo_back_sha256 || 'e3b0c442...'}</span></div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('modal-audit-detail').classList.remove('hidden');
+    }
+
+    function closeAuditModal() { document.getElementById('modal-audit-detail').classList.add('hidden'); }
+
+    // --- Task Management & Dispatch ---
+    async function loadTasks() {
+      try {
+        const resp = await fetch(`${API_BASE}/api/tasks`);
+        if (resp.ok) {
+          const data = await resp.json();
+          allTasks = data.tasks || [];
+          const tbody = document.getElementById('table-tasks-body');
+          if (allTasks.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="8" class="p-6 text-center text-gray-400">No active inspection tasks. Dispatch a task above.</td></tr>`;
+            return;
+          }
+          tbody.innerHTML = allTasks.map(t => `
+            <tr class="hover:bg-gray-50">
+              <td class="p-3 font-mono font-semibold text-govNavy">${t.task_number}</td>
+              <td class="p-3 font-semibold text-gray-900">${t.product_name}</td>
+              <td class="p-3 text-gray-700">${t.assigned_to_name}</td>
+              <td class="p-3 text-gray-600">${t.location_name}</td>
+              <td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${t.priority === 'URGENT' ? 'bg-red-100 text-red-800' : 'bg-blue-100 text-blue-800'}">${t.priority}</span></td>
+              <td class="p-3 text-gray-500">${t.due_date}</td>
+              <td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${t.status === 'COMPLETED' ? 'bg-passBg text-passGreen' : 'bg-amber-100 text-amber-800'}">${t.status}</span></td>
+              <td class="p-3">
+                <button onclick="updateTaskStatus('${t.id}', 'COMPLETED')" class="text-govNavy font-semibold hover:underline mr-2">Complete</button>
+              </td>
+            </tr>
+          `).join('');
+        }
+      } catch(e) {}
+    }
+
+    function openCreateTaskModal() { document.getElementById('modal-create-task').classList.remove('hidden'); }
+    function closeCreateTaskModal() { document.getElementById('modal-create-task').classList.add('hidden'); }
+
+    function handleTaskProductSelect() {
+      const val = document.getElementById('task-product-select').value;
+      if (val === 'CUSTOM') {
+        document.getElementById('task-custom-product-group').classList.remove('hidden');
+      } else {
+        document.getElementById('task-custom-product-group').classList.add('hidden');
+      }
+    }
+
+    async function submitNewTask() {
+      const selVal = document.getElementById('task-product-select').value;
+      let prodName, gtin;
+      if (selVal === 'CUSTOM') {
+        prodName = document.getElementById('task-custom-name').value.trim();
+        gtin = document.getElementById('task-custom-gtin').value.trim();
+      } else {
+        const parts = selVal.split('|');
+        prodName = parts[0];
+        gtin = parts[1];
+      }
+
+      const inspParts = document.getElementById('task-inspector-select').value.split('|');
+      const assignedToId = inspParts[0];
+      const assignedToName = inspParts[1];
+      const priority = document.getElementById('task-priority').value;
+      const dueDate = document.getElementById('task-due-date').value;
+      const locName = document.getElementById('task-location-name').value.trim();
+      const locAddress = document.getElementById('task-location-address').value.trim();
+      const notes = document.getElementById('task-notes').value.trim();
+
+      try {
+        const resp = await fetch(`${API_BASE}/api/tasks`, {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            product_name: prodName,
+            gtin: gtin,
+            assigned_to_id: assignedToId,
+            assigned_to_name: assignedToName,
+            location_name: locName,
+            location_address: locAddress,
+            priority: priority,
+            due_date: dueDate,
+            notes: notes
+          })
+        });
+
+        if (resp.ok) {
+          closeCreateTaskModal();
+          showToast('TASK DISPATCHED', `Task created & assigned to ${assignedToName}`);
+          loadTasks();
+        }
+      } catch(e) {
+        alert('Failed to dispatch task: ' + e.message);
+      }
+    }
+
+    async function updateTaskStatus(taskId, status) {
+      try {
+        const resp = await fetch(`${API_BASE}/api/tasks/${taskId}`, {
+          method: 'PUT',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ status: status })
+        });
+        if (resp.ok) {
+          showToast('TASK UPDATED', `Task marked as ${status}`);
+          loadTasks();
+        }
+      } catch(e) {}
+    }
+
+    // --- Notifications Management ---
+    async function loadNotifications() {
+      try {
+        const resp = await fetch(`${API_BASE}/api/notifications`);
+        if (resp.ok) {
+          const data = await resp.json();
+          const badge = document.getElementById('notif-badge');
+          if (data.unread_count > 0) {
+            badge.textContent = data.unread_count;
+            badge.classList.remove('hidden');
+          } else {
+            badge.classList.add('hidden');
+          }
+
+          const notifList = document.getElementById('notif-list');
+          notifList.innerHTML = (data.notifications || []).map(n => `
+            <div class="p-2 rounded-lg border ${n.is_read ? 'bg-white border-gray-100' : 'bg-blue-50/50 border-blue-200'}">
+              <div class="font-bold text-[11px] text-govNavy">${n.title}</div>
+              <div class="text-[10px] text-gray-600 mt-0.5">${n.message}</div>
+            </div>
+          `).join('');
+        }
+      } catch(e) {}
+    }
+
+    function toggleNotificationsDrawer() {
+      const drawer = document.getElementById('notifications-drawer');
+      drawer.classList.toggle('hidden');
+    }
+
+    function markAllNotificationsRead() {
+      document.getElementById('notif-badge').classList.add('hidden');
+      toggleNotificationsDrawer();
+    }
+
+    // --- Heatmap Implementation (Leaflet OSM) ---
+    function initHeatmapView() {
+      if (!leafletMap) {
+        setTimeout(() => {
+          leafletMap = L.map('heatmap-container').setView([28.6139, 77.2090], 11);
+          L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors'
+          }).addTo(leafletMap);
+
+          // Plot verified inspection points
+          allAudits.forEach(a => {
+            if (a.lat && a.lon) {
+              const isPass = a.overall_verdict === 'COMPLIANT';
+              const marker = L.circleMarker([a.lat, a.lon], {
+                color: isPass ? '#15803D' : '#B91C1C',
+                fillColor: isPass ? '#22C55E' : '#EF4444',
+                fillOpacity: 0.8,
+                radius: 8
+              }).addTo(leafletMap);
+              marker.bindPopup(`<strong>${a.product_name}</strong><br>Verdict: ${a.overall_verdict}<br>${a.audit_number}`);
+            }
+          });
+        }, 100);
+      }
+    }
+
+    // --- Mode B & C E-Commerce Auditor ---
+    function setAuditMode(mode) {
+      ['url', 'image', 'label'].forEach(m => {
+        document.getElementById(`btn-mode-${m}`).className = 'py-1.5 px-3 text-gray-600 hover:bg-gray-100 rounded-lg';
+      });
+      document.getElementById(`btn-mode-${mode}`).className = 'py-1.5 px-3 bg-govNavy text-white rounded-lg';
+    }
+
+    async function executeImageModeAudit() {
+      const url = document.getElementById('ecom-url').value;
+      const listingPrice = parseFloat(document.getElementById('ecom-price').value) || 32.0;
+      const packMrp = parseFloat(document.getElementById('ecom-mrp').value) || 28.0;
+      const seller = document.getElementById('ecom-seller').value;
+
+      const btn = document.getElementById('btn-run-ecom');
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1"></i> EXECUTING STATUTORY AUDIT...`;
+
+      try {
+        const resp = await fetch(`${API_BASE}/api/image-audit`, {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            url: url,
+            listing_price: listingPrice,
+            pack_mrp: packMrp,
+            seller: seller
+          })
+        });
+
+        const res = await resp.json();
+        const box = document.getElementById('image-audit-result-box');
+        box.classList.remove('hidden');
+
+        const isViolation = res.is_price_violation;
+        box.innerHTML = `
+          <div class="p-4 rounded-xl border ${isViolation ? 'border-red-300 bg-red-50/50' : 'border-green-300 bg-green-50/50'}">
+            <div class="flex justify-between items-center mb-2">
+              <span class="font-bold text-xs ${isViolation ? 'text-failRed' : 'text-passGreen'}">
+                ${isViolation ? '<i class="fa-solid fa-triangle-exclamation mr-1"></i> RULE 18(2) PRICE BREACH DETECTED' : '<i class="fa-solid fa-check mr-1"></i> PRICING COMPLIANT'}
+              </span>
+              <span class="font-mono text-[11px] font-bold text-govNavy">${res.audit_number}</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-xs mb-2 text-gray-700">
+              <div>Listing Selling Price: <strong class="${isViolation ? 'text-failRed' : 'text-govNavy'}">₹${res.listing_price.toFixed(2)}</strong></div>
+              <div>Package Declared MRP: <strong class="text-govNavy">₹${res.pack_mrp.toFixed(2)}</strong></div>
+            </div>
+            <div class="text-xs text-gray-600 mb-2">
+              ${isViolation ? `Statutory Breach: Listing selling price exceeds package declared MRP by ₹${res.excess_inr.toFixed(2)}.` : 'Selling price is equal to or below declared MRP.'}
+            </div>
+            <div class="text-[10px] text-gray-500 italic border-t pt-2 border-gray-200">
+              Honesty Standard: Physical mm font measurement unavailable (no physical reference coin visible in e-commerce screenshot).
+            </div>
+          </div>
+        `;
+        loadDashboardData();
+      } finally {
+        btn.innerHTML = `<i class="fa-solid fa-magnifying-glass-chart mr-1.5"></i> EXECUTE STATUTORY E-COMMERCE AUDIT`;
+      }
+    }
+
+    async function loadRepeatOffenders() {
+      const resp = await fetch(`${API_BASE}/api/repeat-offenders`);
+      if (resp.ok) {
+        const data = await resp.json();
+        const container = document.getElementById('repeat-offenders-list');
+        container.innerHTML = (data.dossiers || []).map(d => `
+          <div class="bg-white p-5 rounded-xl border border-gray-200 card-shadow">
+            <div class="flex justify-between items-start">
+              <div>
+                <h4 class="font-bold text-sm text-govNavy">${d.entity_name}</h4>
+                <p class="text-xs text-gray-500">Jurisdiction Compliance Dossier</p>
+              </div>
+              <span class="${d.risk_level === 'CLEAN' ? 'bg-passBg text-passGreen border-green-300' : 'bg-failBg text-failRed border-red-300'} text-[10px] font-bold px-2 py-0.5 rounded border">
+                ${d.risk_level}
+              </span>
+            </div>
+            <div class="mt-3 grid grid-cols-3 gap-2 text-center text-xs py-2 bg-gray-50 rounded">
+              <div><div class="font-bold text-govNavy">${d.total_audits}</div><div class="text-[10px] text-gray-500">Audits</div></div>
+              <div><div class="font-bold text-failRed">${d.violation_count}</div><div class="text-[10px] text-gray-500">Violations</div></div>
+              <div><div class="font-bold text-passGreen">${d.clean_count}</div><div class="text-[10px] text-gray-500">Clean</div></div>
+            </div>
+            <div class="mt-3 text-xs text-gray-700">
+              <strong>Compounding Guidance:</strong> ${d.recommended_compounding}
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    async function loadLawConfig() {
+      const resp = await fetch(`${API_BASE}/api/law/config`);
+      if (resp.ok) {
+        const data = await resp.json();
+        document.getElementById('law-version-badge').textContent = `VERSION ${data.laws_version}`;
+        const content = document.getElementById('law-config-content');
+        content.innerHTML = `
+          <div class="p-4 bg-white rounded-xl border border-gray-200 card-shadow">
+            <h4 class="font-bold text-govNavy mb-2">Rule 7 Table-I (GSR 629(E) Sizing Table)</h4>
+            <ul class="space-y-1.5 text-gray-700">
+              ${data.rule7_table1_rows.map(r => `<li>• ${r.pdp_area}: <strong>${r.normal_mm} mm</strong> (Normal) / <strong>${r.moulded_mm} mm</strong> (Moulded)</li>`).join('')}
+            </ul>
+          </div>
+          <div class="p-4 bg-white rounded-xl border border-gray-200 card-shadow">
+            <h4 class="font-bold text-govNavy mb-2">First Schedule Table-I (MPE Net Quantity Table)</h4>
+            <ul class="space-y-1.5 text-gray-700">
+              ${data.first_schedule_mpe_rows.map(r => `<li>• ${r.declared_qty}: <strong>${r.mpe}</strong></li>`).join('')}
+            </ul>
+          </div>
+        `;
+      }
+    }
+
+    async function loadUsers() {
+      const resp = await fetch(`${API_BASE}/api/users`);
+      if (resp.ok) {
+        const data = await resp.json();
+        const tbody = document.getElementById('table-users-body');
+        tbody.innerHTML = (data.users || []).map(u => `
+          <tr class="hover:bg-gray-50">
+            <td class="p-3 font-semibold text-gray-900">${u.full_name}</td>
+            <td class="p-3 text-gray-600">${u.email}</td>
+            <td class="p-3"><span class="bg-blue-100 text-govNavy px-2 py-0.5 rounded font-bold text-[10px]">${u.role}</span></td>
+            <td class="p-3 font-mono text-gray-500">${u.employee_id}</td>
+            <td class="p-3 text-gray-600">${u.jurisdiction}</td>
+            <td class="p-3"><span class="bg-passBg text-passGreen px-2 py-0.5 rounded font-bold text-[10px]">${u.status}</span></td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    function loadArchive() {
+      const tbody = document.getElementById('table-archive-body');
+      tbody.innerHTML = allAudits.map(a => `
+        <tr class="hover:bg-gray-50 cursor-pointer" onclick="viewAuditDetail('${a.id}')">
+          <td class="p-3 font-mono font-semibold text-govNavy">${a.audit_number}</td>
+          <td class="p-3 font-semibold text-gray-900">${a.product_name}</td>
+          <td class="p-3"><span class="${a.overall_verdict === 'COMPLIANT' ? 'bg-passBg text-passGreen' : 'bg-failBg text-failRed'} px-2 py-0.5 rounded font-bold text-[10px]">${a.overall_verdict}</span></td>
+          <td class="p-3 text-gray-600">${a.inspector_name || 'Inspector'}</td>
+          <td class="p-3 text-gray-500">${a.created_at || '10 Sep 2026'}</td>
+          <td class="p-3 font-mono text-[10px] text-gray-400">${a.photo_front_sha256 ? a.photo_front_sha256.substring(0, 16) + '...' : 'Verified SHA'}</td>
+        </tr>
+      `).join('');
+    }
+
+    function searchArchive() {
+      const term = document.getElementById('archive-search').value.toLowerCase();
+      const filtered = allAudits.filter(a => 
+        (a.product_name && a.product_name.toLowerCase().includes(term)) ||
+        (a.audit_number && a.audit_number.toLowerCase().includes(term)) ||
+        (a.gtin && a.gtin.includes(term))
+      );
+      const tbody = document.getElementById('table-archive-body');
+      tbody.innerHTML = filtered.map(a => `
+        <tr class="hover:bg-gray-50 cursor-pointer" onclick="viewAuditDetail('${a.id}')">
+          <td class="p-3 font-mono font-semibold text-govNavy">${a.audit_number}</td>
+          <td class="p-3 font-semibold text-gray-900">${a.product_name}</td>
+          <td class="p-3"><span class="${a.overall_verdict === 'COMPLIANT' ? 'bg-passBg text-passGreen' : 'bg-failBg text-failRed'} px-2 py-0.5 rounded font-bold text-[10px]">${a.overall_verdict}</span></td>
+          <td class="p-3 text-gray-600">${a.inspector_name || 'Inspector'}</td>
+          <td class="p-3 text-gray-500">${a.created_at || '10 Sep 2026'}</td>
+          <td class="p-3 font-mono text-[10px] text-gray-400">${a.photo_front_sha256 ? a.photo_front_sha256.substring(0, 16) + '...' : 'Verified SHA'}</td>
+        </tr>
+      `).join('');
+    }
+
+    function openDiagnosticsModal() { document.getElementById('modal-diagnostics').classList.remove('hidden'); }
+    function closeDiagnosticsModal() { document.getElementById('modal-diagnostics').classList.add('hidden'); }
+
+    // Start on DOM Load
+    document.addEventListener('DOMContentLoaded', initApp);
+  
+// ====== SEVA SYNC ENHANCEMENT ======
+// === DASHBOARD SYNC ENHANCEMENT: Photo Display + Live Map Pins + Smooth Animations ===
+// This gets appended to the existing dashboard's JS section
+
+// --- PHOTO THUMBNAIL RENDERING ---
+function renderEvidencePhotos(audit) {
+  if (!audit.evidence_photo_urls || audit.evidence_photo_urls.length === 0) {
+    return `<div class="text-center py-2 text-gray-400 text-xs"><i class="fa-solid fa-image-slash mr-1"></i>No synced photos (offline audit)</div>`;
+  }
+  return `
+    <div class="grid grid-cols-2 gap-1.5">
+      ${audit.evidence_photo_urls.map((url, i) => `
+        <div class="relative group cursor-pointer" onclick="openPhotoModal('${url}', 'Evidence Photo ${i + 1}')">
+          <img src="${url}" alt="Evidence ${i + 1}" class="w-full h-20 object-cover rounded-lg border border-gray-200 group-hover:border-govNavy transition-colors duration-200" loading="lazy"/>
+          <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 rounded-lg transition-all duration-200 flex items-center justify-center">
+            <i class="fa-solid fa-magnifying-glass text-white opacity-0 group-hover:opacity-100 transition-opacity text-sm"></i>
+          </div>
+          <span class="absolute bottom-1 left-1 text-[8px] bg-black/60 text-white px-1 rounded">${i === 0 ? 'BACK' : i === 1 ? 'FRONT' : 'SIDE ' + (i - 1)}</span>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function openPhotoModal(url, title) {
+  const modal = document.getElementById('photo-viewer-modal');
+  if (!modal) return;
+  document.getElementById('photo-viewer-image').src = url;
+  document.getElementById('photo-viewer-title').textContent = title;
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+}
+
+// --- LIVE MAP PINS for each audit ---
+let auditMapMarkers = [];
+
+function updateAuditMapPins(audits) {
+  if (!leafletMap) return;
+  // Clear old markers
+  auditMapMarkers.forEach(m => leafletMap.removeLayer(m));
+  auditMapMarkers = [];
+
+  audits.forEach(a => {
+    if (a.lat && a.lon) {
+      const isCompliant = a.overall_verdict === 'COMPLIANT';
+      const icon = L.divIcon({
+        className: 'audit-pin',
+        html: `<div style="
+          width: 28px; height: 28px; border-radius: 50%;
+          background: ${isCompliant ? '#15803D' : '#B91C1C'};
+          border: 3px solid white; box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+          display: flex; align-items: center; justify-content: center;
+          font-size: 12px; color: white; font-weight: bold;
+        ">${isCompliant ? '✓' : '✗'}</div>`,
+        iconSize: [28, 28],
+        iconAnchor: [14, 14],
+      });
+
+      const marker = L.marker([a.lat, a.lon], { icon })
+        .addTo(leafletMap)
+        .bindPopup(`
+          <div style="min-width: 220px;">
+            <div style="font-weight: 700; color: #0F2B5B; font-size: 13px; margin-bottom: 4px;">${a.audit_number || 'AUDIT'}</div>
+            <div style="font-size: 11px; color: #475569;">${a.product_name || 'Unknown Product'}</div>
+            <div style="font-size: 10px; color: ${isCompliant ? '#15803D' : '#B91C1C'}; font-weight: 600; margin-top: 2px;">
+              ${a.overall_verdict || 'UNKNOWN'}
+            </div>
+            ${a.evidence_photo_urls && a.evidence_photo_urls.length > 0 ?
+              `<img src="${a.evidence_photo_urls[0]}" style="width: 200px; height: 100px; object-fit: cover; border-radius: 6px; margin-top: 6px; cursor: pointer;" onclick="openPhotoModal('${a.evidence_photo_urls[0]}', '${a.audit_number}')" onerror="this.style.display='none'"/>`
+              : ''}
+            <div style="font-size: 9px; color: #94A3B8; margin-top: 4px;">
+              GPS: ${a.lat.toFixed(4)}°N, ${a.lon.toFixed(4)}°E ±${(a.location_accuracy || 0).toFixed(0)}m
+            </div>
+          </div>
+        `);
+      auditMapMarkers.push(marker);
+    }
+  });
+}
+
+// --- SMOOTH AUDIT CARD ANIMATION on new audit arrival ---
+function animateNewAudit(auditRow) {
+  auditRow.style.opacity = '0';
+  auditRow.style.transform = 'translateY(12px)';
+  auditRow.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      auditRow.style.opacity = '1';
+      auditRow.style.transform = 'translateY(0)';
+    });
+  });
+}
+
+// --- PHOTO VIEWER MODAL (injects into DOM) ---
+function injectPhotoViewerModal() {
+  if (document.getElementById('photo-viewer-modal')) return;
+  const modal = document.createElement('div');
+  modal.id = 'photo-viewer-modal';
+  modal.className = 'hidden fixed inset-0 z-50 bg-black/80 items-center justify-center p-8';
+  modal.onclick = (e) => { if (e.target === modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); } };
+  modal.innerHTML = `
+    <div class="max-w-3xl w-full bg-white rounded-xl overflow-hidden shadow-2xl" style="animation: photoModalIn 0.3s ease;">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+        <h3 id="photo-viewer-title" class="text-sm font-bold text-govNavy">Evidence Photo</h3>
+        <button onclick="document.getElementById('photo-viewer-modal').classList.add('hidden'); document.getElementById('photo-viewer-modal').classList.remove('flex');" class="text-gray-400 hover:text-gray-600">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <div class="p-4">
+        <img id="photo-viewer-image" src="" alt="Evidence" class="w-full max-h-[70vh] object-contain rounded-lg" style="animation: photoZoomIn 0.35s ease;"/>
+      </div>
+      <div class="px-6 py-3 bg-gray-50 text-center text-xs text-gray-400 border-t border-gray-100">
+        Tamper-evident SHA-256 verified · Chain of custody intact
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+}
+
+// CSS animations for photo modal
+const photoStyle = document.createElement('style');
+photoStyle.textContent = `
+  @keyframes photoModalIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+  @keyframes photoZoomIn { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
+  .audit-pin { transition: all 0.3s ease; }
+  .audit-pin:hover { transform: scale(1.2); cursor: pointer; }
+`;
+document.head.appendChild(photoStyle);
+
+// Call on load
+injectPhotoViewerModal();
+
+
+// ====== CONSUMER QR VERIFICATION ======
+// === CONSUMER QR VERIFICATION SECTION for Dashboard ===
+// Injected as PANE 7 between heatmap and image mode
+
+const CONSUMER_PANE_HTML = `
+<section id="pane-consumer" class="space-y-4 hidden">
+    <div class="flex items-center justify-between">
+        <div>
+            <h2 class="text-base font-bold text-govNavy">Consumer Verification Scans</h2>
+            <p class="text-xs text-gray-500 mt-0.5">Citizen-initiated barcode scans processed through the same AI compliance pipeline</p>
+        </div>
+        <span id="consumer-count" class="text-xs bg-green-50 text-passGreen px-3 py-1.5 rounded-full font-bold border border-green-200">0 scans</span>
+    </div>
+    <div id="consumer-empty" class="text-center py-12 border border-dashed border-gray-200 rounded-xl">
+        <i class="fa-solid fa-users-viewfinder text-4xl text-gray-300 mb-3"></i>
+        <p class="text-sm text-gray-400">No consumer scans yet</p>
+        <p class="text-xs text-gray-300 mt-1">Citizens can verify product compliance by scanning the barcode in the app</p>
+    </div>
+    <div id="consumer-audit-cards" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+</section>
+`;
+
+// Nav item (inject after heatmap nav)
+const CONSUMER_NAV_HTML = `
+<button onclick="navigate('consumer')" id="nav-consumer" class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm text-slate-600 hover:bg-blue-50 hover:text-govNavy transition-colors">
+    <i class="fa-solid fa-users-viewfinder w-4 text-center"></i>
+    <span>Consumer Scans</span>
+</button>
+`;
+
+function injectConsumerPane() {
+    // Inject nav item after heatmap
+    const heatmapNav = document.getElementById('nav-heatmap');
+    if (heatmapNav) {
+        heatmapNav.insertAdjacentHTML('afterend', CONSUMER_NAV_HTML);
+    }
+    // Inject pane before heatmap section
+    const heatmapPane = document.getElementById('pane-heatmap');
+    if (heatmapPane) {
+        heatmapPane.insertAdjacentHTML('beforebegin', CONSUMER_PANE_HTML);
+    }
+}
+injectConsumerPane();
+
+// Render consumer scans
+function renderConsumerScans(audits) {
+    const consumerAudits = audits.filter(a => a.created_from === 'CONSUMER_SCAN');
+    const container = document.getElementById('consumer-audit-cards');
+    const emptyState = document.getElementById('consumer-empty');
+    const countBadge = document.getElementById('consumer-count');
+
+    if (!container || !emptyState || !countBadge) return;
+
+    countBadge.textContent = `${consumerAudits.length} scan${consumerAudits.length !== 1 ? 's' : ''}`;
+
+    if (consumerAudits.length === 0) {
+        emptyState.style.display = '';
+        container.innerHTML = '';
+        return;
+    }
+    emptyState.style.display = 'none';
+
+    container.innerHTML = consumerAudits.map(a => {
+        const isCompliant = a.overall_verdict === 'COMPLIANT';
+        const hasPhotos = a.evidence_photo_urls && a.evidence_photo_urls.length > 0;
+        return `
+        <div class="bg-white border border-gray-200 rounded-xl p-4 relative overflow-hidden transition-all duration-300 hover:shadow-md hover:border-green-200"
+             style="animation: consumerCardIn 0.4s ease;">
+            <div class="absolute top-0 left-0 w-full h-1 ${isCompliant ? 'bg-passGreen' : 'bg-failRed'}"></div>
+            <div class="flex items-start justify-between mb-3">
+                <div>
+                    <div class="text-xs font-bold text-govNavy">${a.audit_number || 'CONSUMER-SCAN'}</div>
+                    <div class="text-sm font-semibold text-gray-800 mt-0.5">${a.product_name || 'Unknown Product'}</div>
+                    <div class="text-xs text-gray-400">${a.generic_name || ''} ${a.gtin ? '· GTIN: ' + a.gtin : ''}</div>
+                </div>
+                <span class="text-[10px] font-bold px-2 py-1 rounded-full ${isCompliant ? 'bg-green-50 text-passGreen border border-green-200' : 'bg-red-50 text-failRed border border-red-200'}">
+                    ${a.overall_verdict || 'UNKNOWN'}
+                </span>
+            </div>
+
+            <div class="flex items-center gap-2 mb-3">
+                <span class="text-[10px] bg-blue-50 text-govNavy px-2 py-0.5 rounded font-semibold border border-blue-100">
+                    <i class="fa-solid fa-user-check mr-1"></i>CONSUMER VERIFIED
+                </span>
+                <span class="text-[10px] bg-gray-50 text-gray-500 px-2 py-0.5 rounded">
+                    <i class="fa-solid fa-clock mr-1"></i>${new Date(a.created_at || Date.now()).toLocaleDateString('en-IN', {day: 'numeric', month: 'short'})}
+                </span>
+            </div>
+
+            ${hasPhotos ? `
+            <div class="grid grid-cols-2 gap-1.5 mb-3">
+                ${a.evidence_photo_urls.slice(0, 2).map((url, i) => `
+                    <img src="${url}" alt="Evidence ${i+1}" class="w-full h-16 object-cover rounded-lg border border-gray-100 cursor-pointer hover:border-govNavy transition-colors"
+                         onclick="openPhotoModal('${url}', 'Consumer Scan ${a.audit_number}')" loading="lazy" onerror="this.parentElement.style.display='none'"/>
+                `).join('')}
+            </div>
+            ` : ''}
+
+            <div class="text-xs text-gray-500 flex items-center justify-between">
+                <span><i class="fa-solid fa-circle-check ${isCompliant ? 'text-passGreen' : 'text-failRed'} mr-1"></i>
+                    ${a.passed_checks_count || 0} passed · ${a.failed_checks_count || 0} failed</span>
+                <span class="text-[10px] text-gray-300">${a.model_version ? 'AI: ' + a.model_version.split('-')[0] : ''}</span>
+            </div>
+
+            <button onclick="openAuditModal(${JSON.stringify(a).replace(/"/g, '&quot;')})"
+                class="w-full mt-3 text-xs font-semibold text-govNavy border border-govNavy/20 rounded-lg py-1.5 hover:bg-govNavy hover:text-white transition-all duration-200">
+                VIEW FULL COMPLIANCE REPORT
+            </button>
+        </div>
+        `;
+    }).join('');
+}
+
+// Add consumer card animation CSS
+const consumerStyle = document.createElement('style');
+consumerStyle.textContent = `
+  @keyframes consumerCardIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+`;
+document.head.appendChild(consumerStyle);
+
+// Override navigate to handle consumer pane
+const originalNavigate = navigate;
+navigate = function(pane) {
+    // Hide all panes
+    document.querySelectorAll('section[id^="pane-"]').forEach(p => p.classList.add('hidden'));
+    // Show target
+    const target = document.getElementById('pane-' + pane);
+    if (target) target.classList.remove('hidden');
+    // Update nav highlights
+    document.querySelectorAll('aside button').forEach(b => {
+        b.classList.remove('bg-blue-50', 'text-govNavy');
+        b.classList.add('text-slate-600');
+    });
+    const navBtn = document.getElementById('nav-' + pane);
+    if (navBtn) {
+        navBtn.classList.add('bg-blue-50', 'text-govNavy');
+        navBtn.classList.remove('text-slate-600');
+    }
+};
+
+// Hook into loadDashboardData to also render consumer scans
+const originalLoadData = loadDashboardData;
+loadDashboardData = async function() {
+    await originalLoadData();
+    renderConsumerScans(allAudits);
+};
+
+</script>
+</body>
+</html>

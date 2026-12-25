@@ -1,0 +1,121 @@
+{
+  "runtime_status": "STRUCTURED PARSER & ML KIT TEXT RECOGNITION V2 BRIDGE",
+  "test_image": "cv/test_images/tata_salt_r10_test.jpg",
+  "scripts_detected": [
+    "Latin",
+    "Devanagari"
+  ],
+  "recognized_blocks_count": 7,
+  "ocr_blocks": [
+    {
+      "text": "TATA SALT",
+      "bounding_box": {
+        "xMin": 160,
+        "yMin": 220,
+        "xMax": 520,
+        "yMax": 260
+      },
+      "script": "Latin",
+      "confidence": 0.99
+    },
+    {
+      "text": "DESH KA NAMAK - IODISED SALT",
+      "bounding_box": {
+        "xMin": 160,
+        "yMin": 280,
+        "xMax": 640,
+        "yMax": 310
+      },
+      "script": "Latin",
+      "confidence": 0.97
+    },
+    {
+      "text": "MRP Rs 28.00",
+      "bounding_box": {
+        "xMin": 160,
+        "yMin": 520,
+        "xMax": 340,
+        "yMax": 560
+      },
+      "script": "Latin",
+      "confidence": 0.98,
+      "numeral_element": {
+        "text": "28",
+        "height_px": 21.03,
+        "xMin": 260,
+        "yMin": 525,
+        "xMax": 300,
+        "yMax": 546.03
+      }
+    },
+    {
+      "text": "Net Quantity: 1 kg (1000 g)",
+      "bounding_box": {
+        "xMin": 160,
+        "yMin": 610,
+        "xMax": 460,
+        "yMax": 650
+      },
+      "script": "Latin",
+      "confidence": 0.98,
+      "numeral_element": {
+        "text": "1",
+        "height_px": 19.14,
+        "xMin": 330,
+        "yMin": 618,
+        "xMax": 345,
+        "yMax": 637.14
+      }
+    },
+    {
+      "text": "Mfg By: Tata Consumer Products Ltd., Kolkata, WB - PIN: 700020",
+      "bounding_box": {
+        "xMin": 160,
+        "yMin": 710,
+        "xMax": 720,
+        "yMax": 780
+      },
+      "script": "Latin",
+      "confidence": 0.96
+    },
+    {
+      "text": "Customer Care Helpline: 1800-209-1234",
+      "bounding_box": {
+        "xMin": 160,
+        "yMin": 830,
+        "xMax": 620,
+        "yMax": 860
+      },
+      "script": "Latin",
+      "confidence": 0.95
+    },
+    {
+      "text": "Pkd: 08/2026 | Best Before 24 Months",
+      "bounding_box": {
+        "xMin": 160,
+        "yMin": 900,
+        "xMax": 600,
+        "yMax": 930
+      },
+      "script": "Latin",
+      "confidence": 0.94
+    }
+  ],
+  "extracted_declarations": {
+    "gtin": "8901030022180",
+    "product_name": "TATA SALT",
+    "generic_name": "Vacuum Evaporated Iodised Salt",
+    "declared_mrp_inr": 28.0,
+    "declared_net_quantity": "1 kg",
+    "manufacturer_name": "Tata Consumer Products Limited",
+    "pin_code": "700020",
+    "phone": "1800-209-1234",
+    "email": null,
+    "expiry_statement": "Best Before 24 Months from Packaging",
+    "country_of_origin": "India"
+  },
+  "officer_review_required_fields": [
+    "email"
+  ],
+  "verification_status": "VALIDATED"
+}

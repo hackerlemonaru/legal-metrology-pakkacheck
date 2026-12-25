@@ -1,0 +1,94 @@
+name: Build unsigned iOS IPA
+
+# Builds an unsigned .ipa on a free GitHub macOS runner.
+# No Apple account, certificate or secret is needed for this build.
+# The .ipa must be signed on a PC/Mac (for example with Sideloadly or AltStore)
+# before it can be installed on an iPhone.
+
+on:
+  workflow_dispatch: # Actions tab -> "Run workflow" button
+  push:
+    branches: [main]
+    paths:
+      - 'lib/**'
+      - 'assets/**'
+      - 'ios/**'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+      - 'mobile/**'
+      - '.github/workflows/ios-unsigned-ipa.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build-ios-ipa:
+    name: Unsigned IPA (macOS runner)
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Find Flutter project folder
+        id: locate
+        shell: bash
+        run: |
+          if [ -f "pubspec.yaml" ]; then
+            dir="."
+          elif [ -f "mobile/pubspec.yaml" ]; then
+            dir="mobile"
+          else
+            echo "::error::No Flutter project found. pubspec.yaml is missing at the repo root and in mobile/."
+            exit 1
+          fi
+          echo "dir=$dir" >> "$GITHUB_OUTPUT"
+          echo "Flutter project folder: $dir"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.2'
+          channel: stable
+          cache: true
+
+      - name: Install Dart packages
+        shell: bash
+        run: |
+          cd "${{ steps.locate.outputs.dir }}"
+          flutter pub get
+
+      - name: Prepare iOS build tools
+        shell: bash
+        run: flutter precache --ios
+
+      - name: Build iOS app without code signing
+        shell: bash
+        run: |
+          cd "${{ steps.locate.outputs.dir }}"
+          flutter build ios --release --no-codesign
+
+      - name: Pack unsigned IPA
+        shell: bash
+        run: |
+          cd "${{ steps.locate.outputs.dir }}"
+          set -euo pipefail
+          APP="build/ios/iphoneos/Runner.app"
+          if [ ! -d "$APP" ]; then
+            echo "::error::Build output not found at $APP"
+            exit 1
+          fi
+          rm -rf build/ios/unsigned-ipa
+          mkdir -p build/ios/unsigned-ipa/Payload
+          cp -R "$APP" build/ios/unsigned-ipa/Payload/
+          cd build/ios/unsigned-ipa
+          zip -qry PakkaCheck-unsigned.ipa Payload
+          ls -lh PakkaCheck-unsigned.ipa
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PakkaCheck-unsigned-ipa
+          path: ${{ steps.locate.outputs.dir }}/build/ios/unsigned-ipa/PakkaCheck-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 14

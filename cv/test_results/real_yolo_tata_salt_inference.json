@@ -1,0 +1,37 @@
+{
+  "image_path": "cv/test_images/tata_salt_r10_test.jpg",
+  "original_resolution": [
+    900,
+    1200
+  ],
+  "inference_time_ms": 192.03,
+  "detections_count": 2,
+  "detections": [
+    {
+      "class_id": 1,
+      "class_name": "barcode",
+      "confidence": 0.8871,
+      "box_xyxy": [
+        551.85,
+        851.2,
+        744.61,
+        934.05
+      ],
+      "width": 192.76,
+      "height": 82.85
+    },
+    {
+      "class_id": 3,
+      "class_name": "coin",
+      "confidence": 0.5205,
+      "box_xyxy": [
+        527.16,
+        383.04,
+        717.26,
+        576.05
+      ],
+      "width": 190.1,
+      "height": 193.01
+    }
+  ]
+}

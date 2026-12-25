@@ -1,0 +1,24 @@
+{
+  "image_path": "C:/Users/aryan/OneDrive/Documents/scrapper/cv/dataset/sources/packets/salt/web_aashirvaad_01.jpg",
+  "original_resolution": [
+    420,
+    420
+  ],
+  "inference_time_ms": 188.59,
+  "detections_count": 1,
+  "detections": [
+    {
+      "class_id": 0,
+      "class_name": "pdp",
+      "confidence": 0.9396,
+      "box_xyxy": [
+        10.17,
+        20.05,
+        417.89,
+        395.93
+      ],
+      "width": 407.72,
+      "height": 375.89
+    }
+  ]
+}

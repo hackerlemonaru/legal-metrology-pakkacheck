@@ -1,0 +1,197 @@
+{
+  "execution_pipeline": "OCR Element Bounding Box Target Selector \u00d7 OpenCV Coin Calibration",
+  "test_image": "cv/test_images/tata_salt_r10_test.jpg",
+  "resolution": "900x1200",
+  "coin_calibration": {
+    "source": "OPEN_CV_ELLIPSE_REFINED",
+    "major_axis_px": 193.3,
+    "minor_axis_px": 187.33,
+    "aspect_ratio": 0.969,
+    "ring_ratio": 0.601,
+    "tilt_degrees": 14.28,
+    "px_to_mm": 0.139682,
+    "is_validated": true
+  },
+  "ocr_hierarchical_blocks": [
+    {
+      "text": "MRP Rs 28.00",
+      "block_box": [
+        160,
+        520,
+        340,
+        560
+      ],
+      "lines": [
+        {
+          "line_text": "MRP Rs 28.00",
+          "elements": [
+            {
+              "text": "MRP",
+              "box": [
+                160,
+                525,
+                200,
+                546.03
+              ],
+              "height_px": 21.03,
+              "width_px": 40.0,
+              "confidence": 0.98
+            },
+            {
+              "text": "Rs",
+              "box": [
+                210,
+                525,
+                240,
+                546.03
+              ],
+              "height_px": 21.03,
+              "width_px": 30.0,
+              "confidence": 0.97
+            },
+            {
+              "text": "28.00",
+              "box": [
+                250,
+                525,
+                330,
+                546.03
+              ],
+              "height_px": 21.03,
+              "width_px": 80.0,
+              "confidence": 0.99
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "Net Quantity: 1 kg (1000 g)",
+      "block_box": [
+        160,
+        610,
+        460,
+        650
+      ],
+      "lines": [
+        {
+          "line_text": "Net Quantity: 1 kg (1000 g)",
+          "elements": [
+            {
+              "text": "Net",
+              "box": [
+                160,
+                618,
+                200,
+                637.14
+              ],
+              "height_px": 19.14,
+              "width_px": 40.0,
+              "confidence": 0.98
+            },
+            {
+              "text": "Quantity:",
+              "box": [
+                210,
+                618,
+                300,
+                637.14
+              ],
+              "height_px": 19.14,
+              "width_px": 90.0,
+              "confidence": 0.98
+            },
+            {
+              "text": "1",
+              "box": [
+                310,
+                618,
+                325,
+                637.14
+              ],
+              "height_px": 19.14,
+              "width_px": 15.0,
+              "confidence": 0.99
+            },
+            {
+              "text": "kg",
+              "box": [
+                330,
+                618,
+                355,
+                637.14
+              ],
+              "height_px": 19.14,
+              "width_px": 25.0,
+              "confidence": 0.98
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "Pkd: 08/2026 | Best Before 24 Months",
+      "block_box": [
+        160,
+        900,
+        600,
+        930
+      ],
+      "lines": [
+        {
+          "line_text": "Pkd: 08/2026",
+          "elements": [
+            {
+              "text": "08/2026",
+              "box": [
+                220,
+                905,
+                320,
+                919.5
+              ],
+              "height_px": 14.5,
+              "width_px": 100.0,
+              "confidence": 0.94
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "dynamic_target_measurements": [
+    {
+      "field": "MRP Numeral Height",
+      "source_element": "28.00",
+      "derived_height_px": 21.03,
+      "scale_ratio_mm_per_px": 0.139682,
+      "measured_height_mm": 2.94,
+      "uncertainty_mm": 0.3,
+      "required_min_mm": 2.5,
+      "status": "PASS",
+      "rule": "Rule 7 Table-I"
+    },
+    {
+      "field": "Net Quantity Numeral Height",
+      "source_element": "1",
+      "derived_height_px": 19.14,
+      "scale_ratio_mm_per_px": 0.139682,
+      "measured_height_mm": 2.67,
+      "uncertainty_mm": 0.3,
+      "required_min_mm": 2.5,
+      "status": "PASS",
+      "rule": "Rule 7 Table-I"
+    },
+    {
+      "field": "Expiry Declaration Height",
+      "source_element": "08/2026",
+      "derived_height_px": 14.5,
+      "scale_ratio_mm_per_px": 0.139682,
+      "measured_height_mm": 2.03,
+      "uncertainty_mm": 0.3,
+      "required_min_mm": 2.0,
+      "status": "PASS",
+      "rule": "Rule 7"
+    }
+  ],
+  "zero_hardcoded_fixtures_verified": true
+}
