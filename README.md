@@ -22,21 +22,38 @@ Commodities) Rules 2011** automatically, and seals the result with
 
 ---
 
-## 🎬 Demo video (66 seconds)
+## 🎬 Demo video (79 seconds)
 
 [![Play the PakkaCheck demo video](docs/assets/video-poster.png)](docs/demo/pakkacheck-demo.mp4)
 
 ▶ **[Play the demo video (1080p, 15 MB)](docs/demo/pakkacheck-demo.mp4)**
 
-Real app screens, real dashboard, and a real Tata Salt pack with a real ₹10 coin.
-Narrated, with a score and sound design: whoosh transitions, clicks on each
-field, and chimes on every confirmation.
+Real app screens, the real control-room dashboard, and our two real demo packs —
+Agropure Sooji 500 g and Hari Dhan Jeera 100 g — with a real ₹10 coin. The
+voiceover is in Indian English (female). The film has a score and sound design:
+whoosh transitions, clicks on each field, and chimes on every confirmation.
 How it was made, the full script, and how to record a new version:
 [`docs/DEMO_VIDEO_GUIDE.md`](docs/DEMO_VIDEO_GUIDE.md).
 
-> Photo credits: Tata Salt 1 kg pack photo from OpenFoodFacts (product
-> `8904043901015`, CC BY-SA); ₹10 coin photo by Numislogist, Wikimedia Commons
-> (CC BY-SA 4.0). See [`docs/assets/real-packet-coin.jpg`](docs/assets/real-packet-coin.jpg)
+### Demo packs for live field demos
+
+The app has a pre-fed demo result for two real packs. The result appears only
+after the on-device model detects and validates the ₹10 coin. If the coin is
+missing, the demo pack is blocked and the app asks for a retake.
+
+| Pack | GTIN | Where it is pre-fed |
+|---|---|---|
+| Agropure Sooji 500 g | `8906139071886` | Today's task list, and the Unscheduled Check preset list |
+| Hari Dhan Jeera 100 g | `8908018077941` | Today's task list, and the Unscheduled Check preset list |
+
+Generate the report, tap **Lock Evidence**, and the audit is sealed and posted to
+the control-room dashboard like any normal audit.
+
+> Photo credits: the launch film uses our own photos of the demo packs (Agropure
+> Sooji 500 g and Hari Dhan Jeera 100 g) with a real ₹10 coin. The ₹10 coin
+> cutout is by Numislogist, Wikimedia Commons (CC BY-SA 4.0). The earlier banner
+> also uses the Tata Salt 1 kg pack photo from OpenFoodFacts (product
+> `8904043901015`, CC BY-SA). See [`docs/assets/real-packet-coin.jpg`](docs/assets/real-packet-coin.jpg)
 > and [`docs/assets/real-10-rupee-coin.png`](docs/assets/real-10-rupee-coin.png).
 
 ---
@@ -167,7 +184,7 @@ infra/worker/                 ← Live Cloudflare Worker source (API + classic d
 cv/                           ← CV test scripts, test images, real test results, TFLite model
 docs/
   assets/                     ← Branding: banner, real pack + coin photos, pipeline, architecture, dashboard and app screens
-  demo/                       ← Demo video (MP4, 66 s, 1080p, sound design)
+  demo/                       ← Demo video (MP4, 79 s, 1080p, sound design)
   DEMO_VIDEO_GUIDE.md         ← Video script, timings and how to record a new version
   reports/                    ← SEVA session and research reports (personal data redacted)
   database/                   ← Supabase schema (optional legacy database)
@@ -228,7 +245,7 @@ passwords before any real deployment.
 |---|---|
 | Control-room dashboard (live) | <https://legalmetrology-control-room.renu8059r.workers.dev> |
 | Android APK (v1.0.0 release asset) | [Releases](https://github.com/hackerlemonaru/legal-metrology-pakkacheck/releases) · [Hugging Face mirror](https://huggingface.co/datasets/crazylemonade/packaging-auditor-apk/resolve/main/app-release.apk) |
-| Demo video (66 s, 1080p) | [`docs/demo/pakkacheck-demo.mp4`](docs/demo/pakkacheck-demo.mp4) |
+| Demo video (79 s, 1080p) | [`docs/demo/pakkacheck-demo.mp4`](docs/demo/pakkacheck-demo.mp4) |
 | AI inference Space (fallback path) | <https://crazylemonade-legal-mythology.hf.space> |
 | Architecture diagram | [`diagrams/CONCEPTUAL_ARCHITECTURE.png`](diagrams/CONCEPTUAL_ARCHITECTURE.png) |
 

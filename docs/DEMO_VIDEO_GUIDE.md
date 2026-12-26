@@ -1,81 +1,88 @@
 # How the PakkaCheck demo video was made
 
 The demo video is at [`docs/demo/pakkacheck-demo.mp4`](demo/pakkacheck-demo.mp4).
-It is 66 seconds, 1920×1080, 15 MB, with an AI voiceover, a music bed and
-sound effects. The poster frame is [`docs/assets/video-poster.png`](assets/video-poster.png).
+It is 79 seconds, 1920×1080, 14.5 MB, with an Indian English female AI
+voiceover, a music bed and sound effects. The poster frame is
+[`docs/assets/video-poster.png`](assets/video-poster.png).
 
 ## What is in the video
 
 | Time | Scene | Visual source |
 |---|---|---|
-| 0:00 – 0:08 | The promise and the problem: "The rules are clear. But proof is hard to keep." | Text + real Tata Salt pack photo with a real ₹10 coin |
-| 0:08 – 0:12 | Brand reveal: PakkaCheck · One photo. One coin. | Text on dark grid |
-| 0:12 – 0:22 | One coin, one ruler: coin measured at 27.00 mm, `scale = 27.00 / coin_px` | Real ₹10 coin cutout + real coin detection photo |
-| 0:22 – 0:25 | Step 01: capture the back of the packet + coin | Real screen from the Android build + real photo thumbnail |
-| 0:25 – 0:29 | Step 02: coin verified, barcode decoded | Real screen: 0.142 mm/px, GTIN 8904210456789 |
-| 0:29 – 0:38 | Step 03: on-device OCR and officer review | Real screen: MRP, net quantity, manufacturer, date |
-| 0:38 – 0:43 | Legal Metrology rules + ±0.30 mm guard band | Text cards + band graphic |
-| 0:43 – 0:51 | Control-room dashboard, dark → light | Real dashboard v2 screenshots in a browser frame |
-| 0:51 – 0:55 | Architecture: One Worker. One KV store. Zero servers to buy. | `docs/assets/architecture.png` |
-| 0:55 – 1:06 | Closing: One photo. One coin. A court-ready inspection. PakkaCheck | Text + real Tata Salt pack photo with a real ₹10 coin |
+| 0:00 – 0:05 | The promise: "Every packet makes a promise." | Text + real Agropure Sooji 500 g photo with a real ₹10 coin |
+| 0:05 – 0:09 | "The rules are clear." / "But proof is hard to keep." | Rule 6, Rule 7 and Rule 18 chips + same real photo |
+| 0:09 – 0:15 | Brand reveal: PakkaCheck · One photo. One coin. | Text on dark grid |
+| 0:15 – 0:26 | One coin, one ruler: coin measured at 27.00 mm, `scale = 27.00 / 190 px = 0.142 mm/px` | Real ₹10 coin cutout + detection ring and ruler |
+| 0:26 – 0:30 | Step 01: capture the back of the packet + coin | App screen + real Hari Dhan Jeera 100 g photo with a real ₹10 coin |
+| 0:30 – 0:36 | Step 02: coin verified, barcode decoded | App screen: 0.13776 mm/px, GTIN 8906139071886, Agropure Sooji 500 g |
+| 0:36 – 0:46 | Step 03: on-device OCR and officer review | App screen + rows: MRP ₹60.00, 500 g, GPA Foods Pvt. Ltd., PKD 14/09/2026 |
+| 0:46 – 0:53 | Legal Metrology rules + ±0.30 mm guard band | Rule rows + guard-band card |
+| 0:53 – 1:02 | Sealed audit + control-room dashboard, dark → light | Real dashboard v2 screenshots in a browser frame (exact 16:10, no crop) |
+| 1:02 – 1:08 | Architecture: One Worker. One KV store. Zero servers to buy. | `docs/assets/architecture.png` |
+| 1:08 – 1:19 | Closing: One photo. One coin. A court-ready inspection. PakkaCheck | Text + real Agropure Sooji 500 g photo with a real ₹10 coin |
 
-Every app screen and dashboard screen in the video is real. No mock UI is used.
-The pack and the coin in the video are real product photos (see Credits below).
+The app screens are real screens from the Android build. For this film, the
+on-screen labels were re-lettered to the demo pack (Agropure Sooji 500 g,
+GTIN 8906139071886, 500 g, ₹60.00) so the phone, the right-hand text and the
+live demo tell the same story. The dashboard frames are real dashboard v2
+screenshots with the full frame shown, not cropped.
 
 ## Credits for the real photos
 
-- **Tata Salt 1 kg pack**: photo from OpenFoodFacts, product barcode
-  `8904043901015` (CC BY-SA).
-- **₹10 coin (2019, reverse)**: photo by Numislogist, Wikimedia Commons,
-  `File:Indian 10 rupee coin (2019).jpg` (CC BY-SA 4.0).
-- The coin was cut out from its white background and placed on the pack photo
-  with a soft contact shadow, using a Python (Pillow) script. The same two
-  photos are used in the README banner, poster and video.
+- **Demo pack photos** (Agropure Sooji 500 g back with a real ₹10 coin, Hari
+  Dhan Jeera 100 g back with a real ₹10 coin, and the closing card): our own
+  photos of the demo packs.
+- **₹10 coin cutout** (`docs/assets/real-10-rupee-coin.png`): photo by
+  Numislogist, Wikimedia Commons, `File:Indian 10 rupee coin (2019).jpg`
+  (CC BY-SA 4.0).
+- **README banner** also uses a Tata Salt 1 kg pack photo from OpenFoodFacts
+  (product `8904043901015`, CC BY-SA).
 
 ## How it was built
 
-1. **Real screens**: captured from the Android app on the BlueStacks emulator
-   with `adb exec-out screencap -p` and from the local dashboard (Worker on
-   `127.0.0.1:8788`) with headless Chrome.
-2. **Real photos**: the coin and the pack photo were composed into one image
-   (`docs/assets/real-packet-coin.jpg`) and the coin was also made into a
-   round cutout (`docs/assets/real-10-rupee-coin.png`).
-3. **Voiceover**: one AI voice (clear, energetic male) reads the script below.
-   Each scene starts when its words are spoken.
-4. **Music**: a technology score, mixed 20 dB under the voice, with a 2.5 s
-   fade out at the end of the video.
+1. **Real screens**: captured from the Android app, then re-lettered for the
+   demo pack; dashboard v2 screenshots rendered with headless Chrome.
+2. **Real photos**: the two demo packs with a real ₹10 coin were cropped into
+   portrait cards for the video.
+3. **Voiceover**: one Indian English female AI voice
+   (`en-IN-NeerjaExpressiveNeural` via `edge-tts`, rate +6%). Each scene starts
+   when its words are spoken; timings come from the word boundaries reported
+   by the voice engine.
+4. **Music**: a technology score, mixed at −21 dB under the voice, with gain
+   fades at the start and over the last 2.6 seconds.
 5. **Sound effects**: soft whoosh on scene changes, deep impact on the brand
-   reveal, coin, guard band and closing, a bright chime on confirmations, and a
-   short click on chips and field rows.
+   reveal, guard band and closing, a bright chime on confirmations, and a short
+   click on chips and field rows.
 6. **Type**: Sora (headlines), Inter (body), JetBrains Mono (labels and code).
 7. **Motion**: word-by-word and letter-by-letter text reveals, sliding cards,
    a scan line over the photo, pulsing rings around the coin, a growing
-   27.00 mm dimension line, a marching dashed detection ring, and staggered
-   field rows.
-8. **Editing**: all scenes, text, timings, effects and sound are in one video
+   27.00 mm dimension line, a dashed detection ring, and staggered field rows.
+8. **Background**: dark navy grid with teal and amber glows, the same colours as
+   the dashboard themes.
+9. **Editing**: all scenes, text, timings, effects and sound are in one video
    project. Export is H.264 + AAC MP4.
-9. **Poster**: frame at 0:03 extracted with `ffmpeg`.
+10. **Poster**: frame at 1:15.5 extracted with `ffmpeg`.
 
 ## The voiceover script
 
 > Every day, field officers check packaged goods to protect consumers. The
 > rules are clear. But proof is hard to keep.
 >
-> Meet PakkaCheck. One photo. One coin. A ten rupee coin is exactly twenty seven
+> Meet PakkaCheck. One photo. One coin. A ten rupee coin is exactly twenty-seven
 > millimetres across. In one photo, the app finds the coin, measures it, and
 > turns pixels into millimetres.
 >
-> Next, photograph the back of the packet with the coin. The app verifies the
-> coin, decodes the barcode, and checks the product. Then the front. On-device
-> OCR reads the MRP, net quantity, manufacturer, and date. The officer confirms
-> each value.
+> Next, place the coin on the packet and photograph the back. The app verifies
+> the coin, decodes the barcode, and loads the product. Then the front.
+> On-device OCR reads the MRP, net quantity, manufacturer, and date. The officer
+> confirms each value.
 >
-> PakkaCheck applies the Legal Metrology Rules with a point three millimetre
-> guard band. Every audit is sealed with SHA two fifty six, GPS, and timestamp,
-> and synced to the control room dashboard. One Worker. One key value store. No
-> servers to buy.
+> PakkaCheck applies the legal metrology rules automatically, with a zero point
+> three millimetre guard band. Every audit is sealed with SHA two fifty-six,
+> GPS, and timestamp, and syncs to the control room dashboard. One worker. One
+> key value store. No servers to buy.
 >
-> One photo. One coin. A court ready inspection. PakkaCheck, by Team Outliers.
+> One photo. One coin. A court-ready inspection. PakkaCheck, by Team Outliers.
 
 ## Make a new version with your own tools
 
@@ -103,9 +110,12 @@ Use the Android app and the dashboard.
 
 ### Step 3 — Make the voiceover
 
+- **edge-tts (free, no key)**: gives Indian English voices. Save the script to
+  `script.txt`, then run:
+  `edge-tts --voice en-IN-NeerjaExpressiveNeural --rate=+6% -f script.txt --write-media vo.mp3`
 - **Google AI Studio (free key)**: open AI Studio, choose **Generate speech**
   (Gemini TTS), paste the script, choose a clear voice, and download the WAV.
-  Free tier is enough for a 65-second narration. Use one voice for the whole
+  Free tier is enough for a 75-second narration. Use one voice for the whole
   video.
 - **ChatGPT Plus**: use Voice Mode → record the script yourself, or ask it to
   polish the script for the voice actor.
@@ -132,12 +142,12 @@ Use the Android app and the dashboard.
 
 1. Replace `docs/demo/pakkacheck-demo.mp4`.
 2. Make a new poster:
-   `ffmpeg -i docs/demo/pakkacheck-demo.mp4 -ss 3 -frames:v 1 docs/assets/video-poster.png`
+   `ffmpeg -i docs/demo/pakkacheck-demo.mp4 -ss 75.5 -frames:v 1 docs/assets/video-poster.png`
 3. Commit and push. GitHub plays the MP4 when someone opens the link.
 
 ## Notes
 
 - The AI Studio free key is enough for TTS. Veo video models need a paid plan
   and are not needed for this video.
-- Keep the total video under 50 MB. The current file is 15 MB.
+- Keep the total video under 50 MB. The current file is 14.5 MB.
 - Keep all numbers in the video equal to the numbers in the repository.
