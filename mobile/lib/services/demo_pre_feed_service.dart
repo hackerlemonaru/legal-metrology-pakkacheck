@@ -282,6 +282,9 @@ class _PreFeedProfile {
   final bool isVeg;
   final List<String> rawTextBlocks;
 
+  String get declaredQuantityStr => quantityStr;
+  String get countryOfOrigin => 'India';
+
   const _PreFeedProfile({
     required this.gtin,
     required this.genericName,
