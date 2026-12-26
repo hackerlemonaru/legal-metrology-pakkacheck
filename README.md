@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/assets/logo-full.png" width="210" alt="PakkaCheck logo"></p>
+
 ![PakkaCheck — Legal Metrology Control Room](docs/assets/banner.png)
 
 # PakkaCheck — Legal Metrology Control Room
