@@ -120,7 +120,7 @@ class LegalRulesEngine {
           'is_violation': true,
           'status': 'FAIL',
           'matched_word': word,
-          'why': 'Rule 9(6) prohibits misleading words like "$word" in quantity declarations.',
+          'why': 'Rule 12(6) prohibits misleading words like "$word" in quantity declarations.',
         };
       }
     }

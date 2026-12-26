@@ -376,7 +376,7 @@ class _OfficerReviewPageState extends State<OfficerReviewPage> {
                   ),
                   const SizedBox(height: 10),
                   _buildReviewField(
-                    label: 'Consumer Care Email (Optional per Rule 6(2))',
+                    label: 'Consumer Care Email (Rule 6(2)) *',
                     detectedValue: _editedOcr.email ?? 'Missing (Triggering WARN)',
                     confidence: 0.88,
                     controller: _emailController,

@@ -295,10 +295,32 @@ class RealScanEngine implements ScanEngine {
     final bool barcodeMatchesProduct = barcodeActuallyDecoded && scanResult.barcode == product.gtin;
     final bool manufacturerFound = ocr.manufacturerName.isNotEmpty;
     final bool expiryFound = ocr.expiryDate.isNotEmpty;
-    final bool consumerCareFound = ocr.phone != null || ocr.consumerCareText.isNotEmpty;
+    final bool phoneFound = (ocr.phone ?? '').trim().isNotEmpty;
+    final bool emailFound = (ocr.email ?? '').trim().isNotEmpty;
+    // Rule 6(2): both telephone number and e-mail address are mandatory.
+    final bool consumerCareFound = phoneFound && emailFound;
     final bool hasLatinText = ocr.ocrBlocks.any((b) => b.script == 'Latin' && b.text.trim().isNotEmpty);
     final bool hasDevanagariText = ocr.ocrBlocks.any((b) => b.script == 'Devanagari' && b.text.trim().isNotEmpty);
     final bool originFound = ocr.countryOfOrigin.isNotEmpty;
+
+    // Rule 6(11): unit sale price in ₹ per g (net qty < 1 kg), rounded to 2 decimals.
+    final String uspRaw = ocr.uspText.trim();
+    final bool uspPresent = uspRaw.isNotEmpty;
+    double? uspDeclared;
+    if (uspPresent) {
+      final m = RegExp(r'([0-9]+(?:\.[0-9]+)?)').firstMatch(uspRaw);
+      if (m != null) uspDeclared = double.tryParse(m.group(1)!);
+    }
+    final double? uspExpected = (ocr.mrpInr > 0 && ocr.declaredQuantityGrams > 0)
+        ? double.parse((ocr.mrpInr / ocr.declaredQuantityGrams).toStringAsFixed(2))
+        : null;
+    final bool uspValueOk = uspPresent &&
+        uspDeclared != null &&
+        uspExpected != null &&
+        (uspDeclared - uspExpected).abs() <= 0.01;
+    final bool uspViolation = uspPresent
+        ? (uspExpected != null && !uspValueOk)
+        : (ocr.mrpInr > 0 && ocr.declaredQuantityGrams > 0);
 
     // Rule 7 height measurements vs Rule 6(1)(e) missing-MRP declaration flags.
     final rule7Measurements = scanResult.measurements.where((m) => m.ruleReference != 'Rule 6(1)(e)').toList();
@@ -318,7 +340,8 @@ class RealScanEngine implements ScanEngine {
         rule7Measurements.any((m) => m.status == LegalCheckStatus.fail) ||
         (misleadingWording['is_violation'] as bool) ||
         hasQuantityViolation ||
-        hasPriceViolation;
+        hasPriceViolation ||
+        uspViolation;
 
     final checkResults = <AuditCheckResult>[
       AuditCheckResult(
@@ -371,7 +394,7 @@ class RealScanEngine implements ScanEngine {
         id: _newId(), auditId: auditId, sectionNumber: 3,
         sectionTitle: 'Section 3: Rule 6 Mandatory Declarations',
         checkId: 'SEC3_EXPIRY', checkName: 'Expiry / Best Before',
-        ruleReference: 'Rule 6(1)(f)',
+        ruleReference: 'Rule 6(1)(da)',
         status: sec3ExpiryStatus,
         observedValue: expiryFound ? ocr.expiryDate : 'NOT DETECTED',
         requiredValue: 'Best before / expiry date',
@@ -386,9 +409,13 @@ class RealScanEngine implements ScanEngine {
         checkId: 'SEC3_CONSUMER_CARE', checkName: 'Consumer Care Phone & Email',
         ruleReference: 'Rule 6(2)',
         status: sec3CareStatus,
-        observedValue: 'Phone: ${ocr.phone ?? "Missing"}',
-        requiredValue: 'Phone + Email if available',
-        whyExplanation: consumerCareFound ? 'Consumer care detected.' : 'Consumer care not detected. Rule 6(2) requires this.',
+        observedValue: 'Phone: ${phoneFound ? ocr.phone : "Missing"} | Email: ${emailFound ? ocr.email : "Missing"}',
+        requiredValue: 'Name, address, phone + e-mail (Rule 6(2))',
+        whyExplanation: consumerCareFound
+            ? 'Consumer care phone and e-mail detected.'
+            : phoneFound
+                ? 'Phone detected, but Rule 6(2) also requires a consumer care e-mail address.'
+                : 'Consumer care not detected. Rule 6(2) requires phone and e-mail.',
         source: 'On-Device ML Kit OCR',
         confidence: consumerCareFound ? 0.88 : 0.0,
       ),
@@ -472,7 +499,7 @@ class RealScanEngine implements ScanEngine {
         id: _newId(), auditId: auditId, sectionNumber: 7,
         sectionTitle: 'Section 7: Rule 9 Language',
         checkId: 'SEC7_BANNED_WORDS', checkName: 'Prohibited Misleading Words',
-        ruleReference: 'Rule 9(6)',
+        ruleReference: 'Rule 12(6)',
         status: (misleadingWording['is_violation'] as bool) ? LegalCheckStatus.fail : LegalCheckStatus.pass,
         observedValue: '"${ocr.declaredQuantityStr}"',
         requiredValue: 'No misleading words',
@@ -522,6 +549,33 @@ class RealScanEngine implements ScanEngine {
         source: 'Invoice / Officer Entry',
         confidence: ocr.sellingPriceInr > 0 ? 1.0 : 0.0,
         isViolation: ocr.sellingPriceInr > 0 && ocr.mrpInr > 0 && (priceEval['is_violation'] as bool),
+      ),
+      AuditCheckResult(
+        id: _newId(), auditId: auditId, sectionNumber: 12,
+        sectionTitle: 'Section 12: Rule 6(11) Unit Sale Price',
+        checkId: 'SEC12_USP', checkName: 'Unit Sale Price Declaration',
+        ruleReference: 'Rule 6(11)',
+        status: !uspPresent
+            ? (uspViolation ? LegalCheckStatus.fail : LegalCheckStatus.cannotMeasure)
+            : (uspExpected == null
+                ? LegalCheckStatus.reviewRequired
+                : (uspValueOk ? LegalCheckStatus.pass : LegalCheckStatus.fail)),
+        observedValue: uspPresent
+            ? (uspExpected == null
+                ? uspRaw
+                : '$uspRaw (expected ₹${uspExpected.toStringAsFixed(2)}/g = MRP ÷ net qty)')
+            : 'USP NOT DECLARED',
+        requiredValue: 'Unit sale price in ₹/g, rounded to 2 decimals',
+        whyExplanation: !uspPresent
+            ? 'Rule 6(11) requires the unit sale price on every pre-packaged commodity.'
+            : (uspExpected == null
+                ? 'USP found. Enter MRP and net quantity to verify the arithmetic.'
+                : (uspValueOk
+                    ? 'Unit sale price matches MRP ÷ net quantity.'
+                    : 'Unit sale price does NOT match MRP ÷ net quantity.')),
+        source: 'On-Device ML Kit OCR',
+        confidence: uspPresent ? 0.94 : 0.0,
+        isViolation: uspViolation || (uspPresent && uspExpected != null && !uspValueOk),
       ),
       AuditCheckResult(
         id: _newId(), auditId: auditId, sectionNumber: 15,
