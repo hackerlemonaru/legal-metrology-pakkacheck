@@ -25,7 +25,11 @@ class OcrService {
     bool simulateMissingEmail = true,
   }) async {
     _ensureInit();
-    final mpeGrams = LegalRulesEngine.computeMpeGrams(referenceProduct.declaredNetQuantityValue * 1000);
+    final double declaredGrams = (referenceProduct.declaredNetQuantityUnit.toLowerCase() == 'kg' ||
+            referenceProduct.declaredNetQuantityUnit.toLowerCase() == 'l')
+        ? referenceProduct.declaredNetQuantityValue * 1000
+        : referenceProduct.declaredNetQuantityValue;
+    final mpeGrams = LegalRulesEngine.computeMpeGrams(declaredGrams);
 
     final ocrBlocks = <OcrBlock>[];
     final rawBlocks = <String>[];

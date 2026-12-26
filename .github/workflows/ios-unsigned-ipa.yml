@@ -1,4 +1,4 @@
-name: Build unsigned iOS IPA
+name: Build mobile apps (unsigned IPA + Android APK)
 
 # Builds an unsigned .ipa on a free GitHub macOS runner.
 # No Apple account, certificate or secret is needed for this build.
@@ -99,5 +99,61 @@ jobs:
         with:
           name: PakkaCheck-unsigned-ipa-${{ matrix.runner }}
           path: ${{ steps.locate.outputs.dir }}/build/ios/unsigned-ipa/PakkaCheck-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 14
+
+  build-android-apk:
+    name: Android APK (ubuntu-latest)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Find Flutter project folder
+        id: locate
+        shell: bash
+        run: |
+          if [ -f "pubspec.yaml" ]; then
+            dir="."
+          elif [ -f "mobile/pubspec.yaml" ]; then
+            dir="mobile"
+          else
+            echo "::error::No Flutter project found. pubspec.yaml is missing at the repo root and in mobile/."
+            exit 1
+          fi
+          echo "dir=$dir" >> "$GITHUB_OUTPUT"
+          echo "Flutter project folder: $dir"
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.2'
+          channel: stable
+          cache: true
+
+      - name: Install Dart packages
+        shell: bash
+        run: |
+          cd "${{ steps.locate.outputs.dir }}"
+          flutter pub get
+
+      - name: Build release APK
+        shell: bash
+        run: |
+          cd "${{ steps.locate.outputs.dir }}"
+          flutter build apk --release --android-skip-build-dependency-validation
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PakkaCheck-android-apk
+          path: ${{ steps.locate.outputs.dir }}/build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
           retention-days: 14

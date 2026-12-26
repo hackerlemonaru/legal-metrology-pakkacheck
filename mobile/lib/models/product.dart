@@ -151,6 +151,52 @@ class Product {
     );
   }
 
+  /// Demo Product D — Agropure Sooji 500 g (pre-fed compliant demo pack)
+  factory Product.demoAgropureSooji() {
+    return const Product(
+      id: 'a1b2c3d4-0004-4000-8000-000000000004',
+      gtin: '8906139071886',
+      productName: 'AGROPURE SOOJI 500 g',
+      genericName: 'Semolina (Sooji)',
+      sku: 'AGRO-SOOJI-500G',
+      category: 'Food / Semolina',
+      declaredNetQuantityValue: 500.0,
+      declaredNetQuantityUnit: 'g',
+      nominalPdpAreaCm2: 228.0,
+      mrpInr: 60.00,
+      manufacturerName: 'GPA Foods Pvt. Ltd.',
+      manufacturerAddress: '2262-2265, HSIIDC Food Park, Phase-II, Industrial Area, Rai, Sonipat, Haryana',
+      pinCode: '131029',
+      isImported: false,
+      countryOfOrigin: 'India',
+      hasPreviousViolations: false,
+      previousViolationCount: 0,
+    );
+  }
+
+  /// Demo Product E — Hari Dhan Jeera 100 g (pre-fed compliant demo pack)
+  factory Product.demoHariDhanJeera() {
+    return const Product(
+      id: 'a1b2c3d4-0005-4000-8000-000000000005',
+      gtin: '8908018077941',
+      productName: 'HARI DHAN JEERA 100 g',
+      genericName: 'Cumin Seeds (Jeera)',
+      sku: 'HD-JEERA-100G',
+      category: 'Food / Spices',
+      declaredNetQuantityValue: 100.0,
+      declaredNetQuantityUnit: 'g',
+      nominalPdpAreaCm2: 170.0,
+      mrpInr: 50.00,
+      manufacturerName: 'Shivam Trading Company',
+      manufacturerAddress: 'New Bus Stand Road, Hisar, Haryana',
+      pinCode: '125001',
+      isImported: false,
+      countryOfOrigin: 'India',
+      hasPreviousViolations: false,
+      previousViolationCount: 0,
+    );
+  }
+
   /// Unassigned Commodity Placeholder (used for dynamic unscheduled barcode resolution)
   factory Product.unassignedPlaceholder({String gtin = 'BARCODE_PENDING'}) {
     return Product(

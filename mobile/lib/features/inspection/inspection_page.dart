@@ -11,6 +11,7 @@ import '../../services/real_scan_engine.dart';
 import '../../services/mock_scan_engine.dart';
 import '../../services/image_acquisition_service.dart';
 import '../../services/supabase_service.dart';
+import '../../services/demo_pre_feed_service.dart';
 import '../../routing/app_router.dart';
 import 'manual_measurement_sheet.dart';
 
@@ -117,7 +118,16 @@ class _InspectionPageState extends State<InspectionPage> {
 
     // 2. REFERENCE COIN CALIBRATION VALIDATION:
     if (!scanResult.coinCalibration.validated && _useRealEngine) {
-      final choice = await _showCoinNotValidatedSheet(scanResult.coinCalibration.reasonIfRejected);
+      final bool demoProduct = DemoPreFeedService().isPreFedProduct(_resolvedProduct);
+      final choice = await _showCoinNotValidatedSheet(
+        scanResult.coinCalibration.reasonIfRejected,
+        blocking: demoProduct,
+      );
+      if (demoProduct) {
+        // Demo packs are pre-fed: the coin is mandatory. No coin, no result.
+        _resetToPhoto1();
+        return;
+      }
       if (choice != 'CONTINUE') {
         _resetToPhoto1();
         return;
@@ -148,7 +158,11 @@ class _InspectionPageState extends State<InspectionPage> {
   /// Resolve the product from a decoded barcode (only known GTINs map to registry products).
   void _resolveProductFromBarcode(String barcode) {
     if (_resolvedProduct != null && widget.createdFrom != 'UNSCHEDULED_CHECK') return;
-    if (barcode == '8901725016838') {
+    if (barcode == '8906139071886') {
+      _resolvedProduct = Product.demoAgropureSooji();
+    } else if (barcode == '8908018077941') {
+      _resolvedProduct = Product.demoHariDhanJeera();
+    } else if (barcode == '8901725016838') {
       _resolvedProduct = Product.demoAashirvaadSalt();
     } else if (barcode == '8906008812190') {
       _resolvedProduct = Product.demoUttamSugar();
@@ -249,7 +263,7 @@ class _InspectionPageState extends State<InspectionPage> {
     );
   }
 
-  Future<String?> _showCoinNotValidatedSheet(String? reason) {
+  Future<String?> _showCoinNotValidatedSheet(String? reason, {bool blocking = false}) {
     HapticFeedback.mediumImpact();
     return showModalBottomSheet<String>(
       context: context,
@@ -284,7 +298,9 @@ class _InspectionPageState extends State<InspectionPage> {
               const SizedBox(height: 12),
               Text(
                 (reason ?? 'The ₹10 bimetallic geometry validation failed.') +
-                    '\n\nPlace the ₹10 coin flat on the package, camera directly overhead, full coin in frame. Calibrated mm measurement needs this 27.00 mm reference.',
+                    (blocking
+                        ? '\n\nThis packet needs the ₹10 coin before the result can open. Place the coin flat ON the packet, keep the full coin in frame, and retake the photo.'
+                        : '\n\nPlace the ₹10 coin flat on the package, camera directly overhead, full coin in frame. Calibrated mm measurement needs this 27.00 mm reference.'),
                 style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary, height: 1.45),
               ),
               const SizedBox(height: 18),
@@ -293,20 +309,22 @@ class _InspectionPageState extends State<InspectionPage> {
                 width: double.infinity,
                 onPressed: () => Navigator.of(ctx).pop('RETRY'),
               ),
-              const SizedBox(height: 10),
-              OutlinedButton(
-                onPressed: () => Navigator.of(ctx).pop('CONTINUE'),
-                style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(46)),
-                child: const Text(
-                  'CONTINUE WITHOUT CALIBRATION (MANUAL MEASUREMENT)',
-                  style: TextStyle(fontSize: 12),
+              if (!blocking) ...[
+                const SizedBox(height: 10),
+                OutlinedButton(
+                  onPressed: () => Navigator.of(ctx).pop('CONTINUE'),
+                  style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(46)),
+                  child: const Text(
+                    'CONTINUE WITHOUT CALIBRATION (MANUAL MEASUREMENT)',
+                    style: TextStyle(fontSize: 12),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 6),
-              const Text(
-                'Heights will be marked CANNOT MEASURE — you will enter officer-measured values with a steel ruler in the review.',
-                style: TextStyle(fontSize: 10.5, color: AppColors.textTertiary, height: 1.4),
-              ),
+                const SizedBox(height: 6),
+                const Text(
+                  'Heights will be marked CANNOT MEASURE — you will enter officer-measured values with a steel ruler in the review.',
+                  style: TextStyle(fontSize: 10.5, color: AppColors.textTertiary, height: 1.4),
+                ),
+              ],
             ],
           ),
         ),

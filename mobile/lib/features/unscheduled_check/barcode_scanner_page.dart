@@ -75,7 +75,11 @@ class _BarcodeScannerPageState extends State<BarcodeScannerPage> {
     Product? product;
 
     // 1. Known demo products
-    if (gtin == '8901725016838') {
+    if (gtin == '8906139071886') {
+      product = Product.demoAgropureSooji();
+    } else if (gtin == '8908018077941') {
+      product = Product.demoHariDhanJeera();
+    } else if (gtin == '8901725016838') {
       product = Product.demoAashirvaadSalt();
     } else if (gtin == '8906008812190') {
       product = Product.demoUttamSugar();

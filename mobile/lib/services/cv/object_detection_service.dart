@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:tflite_flutter/tflite_flutter.dart';
 import '../../models/scan_result.dart';
 
@@ -127,6 +128,138 @@ class ObjectDetectionService {
       debugPrint('[TFLITE] detectObjects ERROR: $e');
       return [];
     }
+  }
+
+  /// Run coin detection on rotated copies of the frame (90°, 180°, 270°).
+  ///
+  /// The TFLite coin detector is orientation-sensitive: a coin that it misses
+  /// in the upright frame is often found with high confidence after a 90° or
+  /// 180° rotation. Boxes are mapped back to the original frame coordinates.
+  Future<DetectedObjectBox?> detectCoinOnRotatedFrames({required String imagePath}) async {
+    if (imagePath.isEmpty || !File(imagePath).existsSync()) return null;
+    if (!_isModelLoaded) {
+      final ok = await loadModel();
+      if (!ok) return null;
+    }
+    ui.Codec? codec;
+    ui.Image? source;
+    try {
+      final bytes = await File(imagePath).readAsBytes();
+      codec = await ui.instantiateImageCodec(bytes);
+      final frame = await codec.getNextFrame();
+      source = frame.image;
+      final int origW = source.width;
+      final int origH = source.height;
+      final dir = await getTemporaryDirectory();
+      DetectedObjectBox? best;
+      double bestConf = 0.0;
+      for (final degrees in const [90, 180, 270]) {
+        final tmpPath =
+            '${dir.path}/coin_rot_${degrees}_${DateTime.now().millisecondsSinceEpoch}.png';
+        final okWrite = await _writeRotatedImage(source, degrees, tmpPath);
+        if (!okWrite) continue;
+        try {
+          final dets = await detectObjects(imagePath: tmpPath);
+          for (final d in dets) {
+            if (d.classLabel != 'coin') continue;
+            final mapped = _mapRotatedBoxToOriginal(d, degrees, origW, origH);
+            if (mapped.confidence > bestConf) {
+              best = mapped;
+              bestConf = mapped.confidence;
+            }
+          }
+        } finally {
+          try {
+            await File(tmpPath).delete();
+          } catch (_) {}
+        }
+        if (best != null && bestConf >= 0.60) break;
+      }
+      return best;
+    } catch (e) {
+      debugPrint('[TFLITE] Rotated coin detection failed: $e');
+      return null;
+    } finally {
+      try {
+        source?.dispose();
+      } catch (_) {}
+      try {
+        codec?.dispose();
+      } catch (_) {}
+    }
+  }
+
+  Future<bool> _writeRotatedImage(ui.Image source, int degrees, String outPath) async {
+    ui.Picture? picture;
+    ui.Image? rendered;
+    try {
+      final outW = degrees == 90 || degrees == 270 ? source.height : source.width;
+      final outH = degrees == 90 || degrees == 270 ? source.width : source.height;
+      final recorder = ui.PictureRecorder();
+      final canvas = ui.Canvas(recorder);
+      canvas.translate(outW / 2.0, outH / 2.0);
+      canvas.rotate(degrees * math.pi / 180.0);
+      canvas.drawImage(
+        source,
+        ui.Offset(-source.width / 2.0, -source.height / 2.0),
+        ui.Paint()..filterQuality = ui.FilterQuality.high,
+      );
+      picture = recorder.endRecording();
+      rendered = await picture.toImage(outW, outH);
+      final png = await rendered.toByteData(format: ui.ImageByteFormat.png);
+      if (png == null) return false;
+      await File(outPath).writeAsBytes(png.buffer.asUint8List(), flush: true);
+      return true;
+    } catch (e) {
+      debugPrint('[TFLITE] Rotate image failed: $e');
+      return false;
+    } finally {
+      try {
+        rendered?.dispose();
+      } catch (_) {}
+      try {
+        picture?.dispose();
+      } catch (_) {}
+    }
+  }
+
+  DetectedObjectBox _mapRotatedBoxToOriginal(
+    DetectedObjectBox d,
+    int degrees,
+    int origW,
+    int origH,
+  ) {
+    final b = d.boundingBox;
+    double x1, y1, x2, y2;
+    if (degrees == 90) {
+      // Original (x, y) -> rotated (origH - y, x).
+      x1 = b.yMin;
+      y1 = origH - b.xMax;
+      x2 = b.yMax;
+      y2 = origH - b.xMin;
+    } else if (degrees == 180) {
+      x1 = origW - b.xMax;
+      y1 = origH - b.yMax;
+      x2 = origW - b.xMin;
+      y2 = origH - b.yMin;
+    } else {
+      // 270° clockwise (90° counter-clockwise): original (x, y) -> rotated (y, origW - x).
+      x1 = origW - b.yMax;
+      y1 = b.xMin;
+      x2 = origW - b.yMin;
+      y2 = b.xMax;
+    }
+    return DetectedObjectBox(
+      classLabel: d.classLabel,
+      classId: d.classId,
+      confidence: d.confidence,
+      boundingBox: BoundingBox2D(
+        xMin: x1.clamp(0.0, origW.toDouble()),
+        yMin: y1.clamp(0.0, origH.toDouble()),
+        xMax: x2.clamp(0.0, origW.toDouble()),
+        yMax: y2.clamp(0.0, origH.toDouble()),
+      ),
+    );
   }
 
   // ---------- preprocessing (NO Canvas — direct pixel copy) ----------

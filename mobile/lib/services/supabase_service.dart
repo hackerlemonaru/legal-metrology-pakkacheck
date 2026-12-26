@@ -304,7 +304,11 @@ class SupabaseService {
             final pName = t['product_name'] as String? ?? '';
             final gtin = t['gtin'] as String? ?? '';
             Product prod;
-            if (gtin == '8901725016838' || (pName.toLowerCase().contains('salt') && !pName.toLowerCase().contains('tata'))) {
+            if (gtin == '8906139071886' || pName.toLowerCase().contains('agropure') || pName.toLowerCase().contains('sooji')) {
+              prod = Product.demoAgropureSooji();
+            } else if (gtin == '8908018077941' || pName.toLowerCase().contains('hari dhan') || pName.toLowerCase().contains('jeera')) {
+              prod = Product.demoHariDhanJeera();
+            } else if (gtin == '8901725016838' || (pName.toLowerCase().contains('salt') && !pName.toLowerCase().contains('tata'))) {
               prod = Product.demoAashirvaadSalt();
             } else if (gtin == '8906008812190' || pName.toLowerCase().contains('sugar')) {
               prod = Product.demoUttamSugar();

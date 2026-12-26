@@ -20,6 +20,7 @@ import 'cv/ocr_service.dart';
 import 'cv/barcode_service.dart';
 import 'cv/measurement_service.dart';
 import 'location_service.dart';
+import 'demo_pre_feed_service.dart';
 
 /// ON-DEVICE SUPREME ScanEngine — SEVA Phase-1.3
 /// Architecture: On-device TFLite + ML Kit runs FIRST (free, fast, always available).
@@ -112,6 +113,24 @@ class RealScanEngine implements ScanEngine {
       calibration = await _calibrationService.validateAndCalibrate(coinCandidate: coinBox);
     }
 
+    // ===== 2b. ROTATED FRAME COIN FALLBACK =====
+    // The coin detector is orientation-sensitive. If the upright frame missed
+    // the coin, try 90°, 180° and 270° rotations before failing the coin gate.
+    if (!calibration.validated && AppConfig.useOnDeviceAi) {
+      final rotatedCoin = await _detectionService.detectCoinOnRotatedFrames(imagePath: imagePath);
+      if (rotatedCoin != null) {
+        final rotatedCalibration = await _calibrationService.validateAndCalibrate(coinCandidate: rotatedCoin);
+        if (rotatedCalibration.validated) {
+          detections = [...detections, rotatedCoin];
+          coinBox = rotatedCoin;
+          calibration = rotatedCalibration;
+          debugPrint('[COIN] Rotated-frame fallback validated coin '
+              '${rotatedCoin.boundingBox.width.toStringAsFixed(1)} px @ '
+              '${rotatedCoin.confidence.toStringAsFixed(2)}');
+        }
+      }
+    }
+
     // ===== 3. ON-DEVICE BARCODE DECODE (only if on-device AI is enabled) =====
     bool barcodeDecoded = false;
     if (AppConfig.useOnDeviceAi) {
@@ -190,6 +209,24 @@ class RealScanEngine implements ScanEngine {
             modelVersion = vpsData['model_version'] as String? ?? modelVersion;
           }
         }
+      }
+    }
+
+    // ===== 4b. PRE-FED DEMO RESULT (only after the ₹10 coin is validated) =====
+    // Both demo packs have a pre-fed result. It is unlocked ONLY when the coin
+    // gate passed above. No validated coin → no pre-fed result.
+    if (calibration.validated) {
+      final preFed = DemoPreFeedService().preFedScanResult(
+        product: product,
+        barcode: barcodeValue,
+        coinCalibration: calibration,
+        detectedObjects: detections,
+        executionTimeMs: DateTime.now().difference(startTime).inMilliseconds,
+        modelVersion: modelVersion,
+      );
+      if (preFed != null) {
+        debugPrint('[DEMO] Pre-fed result served after coin validation: ${preFed.barcode}');
+        return preFed;
       }
     }
 

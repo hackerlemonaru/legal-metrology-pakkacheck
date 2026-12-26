@@ -194,6 +194,14 @@ class _UnscheduledCheckPageState extends State<UnscheduledCheckPage> {
                         decoration: const InputDecoration(labelText: 'Select Verified Commodity'),
                         items: [
                           DropdownMenuItem(
+                            value: Product.demoAgropureSooji(),
+                            child: const Text('Agropure Sooji 500 g (8906139071886)'),
+                          ),
+                          DropdownMenuItem(
+                            value: Product.demoHariDhanJeera(),
+                            child: const Text('Hari Dhan Jeera 100 g (8908018077941)'),
+                          ),
+                          DropdownMenuItem(
                             value: Product.demoAashirvaadSalt(),
                             child: const Text('Aashirvaad Iodized Salt 1kg (8901725016838)'),
                           ),
